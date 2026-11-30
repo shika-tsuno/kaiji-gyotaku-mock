@@ -117,3 +117,288 @@ function onEdit(e) {
   sh.getRange(row, 13, 1, 6).setValues([[person, kana, zip, addr, phone, email]]);
   sh.getRange(row, 19).setFormula(`=TEXTJOIN(CHAR(10),TRUE,M${row},N${row},IF(O${row}="","","〒"&O${row}),P${row},Q${row},R${row})`);
 }
+
+/**
+ * ============================================================================
+ * 撮影ツール（kaiji-gyotaku）からの証拠魚拓＆添付画像原本を Googleドライブへ保存する Web API
+ * デプロイ手順: GASエディタ右上「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
+ *   実行ユーザー: 自分 / アクセスできるユーザー: 全員
+ *   発行されたURLを Cloud Run の環境変数 GDRIVE_GAS_URL に設定してください。
+ * ============================================================================
+ */
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+
+    // 任意トークン検証（スクリプトプロパティ GDRIVE_GAS_TOKEN が設定されている場合のみ）
+    const props = PropertiesService.getScriptProperties();
+    const expectedToken = props.getProperty('GDRIVE_GAS_TOKEN') || '';
+    if (expectedToken && body.token !== expectedToken) {
+      return jsonOut({ ok: false, error: 'unauthorized' });
+    }
+
+    if (body.action !== 'save_evidence') {
+      return jsonOut({ ok: false, error: 'unsupported_action' });
+    }
+
+    // ルートフォルダ（開示請求_証拠魚拓・書類保管庫）を取得または作成
+    let rootFolder = null;
+    const savedFolderId = props.getProperty('DRIVE_FOLDER_ID');
+    if (savedFolderId) {
+      try { rootFolder = DriveApp.getFolderById(savedFolderId); } catch (_) {}
+    }
+    if (!rootFolder) {
+      const rootName = '開示請求_証拠魚拓・書類保管庫';
+      const it = DriveApp.getFoldersByName(rootName);
+      rootFolder = it.hasNext() ? it.next() : DriveApp.createFolder(rootName);
+      props.setProperty('DRIVE_FOLDER_ID', rootFolder.getId());
+    }
+
+    // 案件別サブフォルダを作成・取得（caseId があれば案件フォルダ、なければ「未分類」）
+    const safeCase = String(body.caseId || '未分類').replace(/[\\/:*?"<>|]/g, '_').trim() || '未分類';
+    const subIt = rootFolder.getFoldersByName(safeCase);
+    const targetFolder = subIt.hasNext() ? subIt.next() : rootFolder.createFolder(safeCase);
+
+    // 1. 帯付きPNGを保存
+    let savedMain = null;
+    if (body.mainFile && body.mainFile.dataBase64) {
+      const mainBytes = Utilities.base64Decode(body.mainFile.dataBase64);
+      const mainBlob = Utilities.newBlob(
+        mainBytes,
+        body.mainFile.mimeType || 'image/png',
+        body.mainFile.fileName || ('gyotaku_' + Date.now() + '.png')
+      );
+      const mainFile = targetFolder.createFile(mainBlob);
+      mainFile.setDescription(
+        'URL: ' + (body.url || '') + '\n' +
+        '取得日時: ' + (body.captured || '') + '\n' +
+        'SHA-256: ' + (body.mainFile.sha256 || '')
+      );
+      savedMain = {
+        fileId: mainFile.getId(),
+        fileName: mainFile.getName(),
+        fileUrl: mainFile.getUrl(),
+        sha256: body.mainFile.sha256 || ''
+      };
+    }
+
+    // 2. 添付画像の原本を個別に保存
+    const savedAttachments = [];
+    const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+    for (let i = 0; i < attachments.length; i++) {
+      const att = attachments[i];
+      if (!att || !att.dataBase64) continue;
+      const attBytes = Utilities.base64Decode(att.dataBase64);
+      const attBlob = Utilities.newBlob(
+        attBytes,
+        att.mimeType || 'image/jpeg',
+        att.fileName || ('gyotaku_orig_' + (i + 1) + '.jpg')
+      );
+      const attFile = targetFolder.createFile(attBlob);
+      attFile.setDescription(
+        '添付原本 #' + (att.index || (i + 1)) + '\n' +
+        '投稿URL: ' + (body.url || '') + '\n' +
+        '原本URL: ' + (att.originalUrl || '') + '\n' +
+        '取得日時: ' + (body.captured || '') + '\n' +
+        'SHA-256: ' + (att.sha256 || '')
+      );
+      savedAttachments.push({
+        index: att.index || (i + 1),
+        fileId: attFile.getId(),
+        fileName: attFile.getName(),
+        fileUrl: attFile.getUrl(),
+        originalUrl: att.originalUrl || '',
+        sha256: att.sha256 || ''
+      });
+    }
+
+    return jsonOut({
+      ok: true,
+      folderId: targetFolder.getId(),
+      folderUrl: targetFolder.getUrl(),
+      mainFile: savedMain,
+      attachmentFiles: savedAttachments
+    });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/**
+ * ============================================================================
+ * 拡張シート自動構築（開示検討リスト・費用管理・LINE受信ログ・料金体系マスタ）
+ * setupSpreadsheetAndDrive() のあとに実行するか、初回セットアップから呼び出す
+ * ============================================================================
+ */
+function setupExtendedSheets() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // 1. 開示検討リストシート
+  let shRev = ss.getSheetByName('開示検討リスト') || ss.insertSheet('開示検討リスト');
+  if (shRev.getLastRow() === 0) {
+    shRev.appendRow(['ID', '登録日', '種類', 'URL', 'アカウント名/タイトル', 'やっつけたい理由', '調査方針/証拠分類/ステータス', 'メモ']);
+    shRev.getRange(1, 1, 1, 8).setFontWeight('bold').setBackground('#FAF5F2');
+    shRev.setFrozenRows(1);
+  }
+
+  // 2. 費用・回収管理シート（着手金・実費・回収金・充当計算）
+  let shCost = ss.getSheetByName('費用・回収管理') || ss.insertSheet('費用・回収管理');
+  if (shCost.getLastRow() === 0) {
+    shCost.appendRow(['日付', '区分（着手金/実費/回収金）', '案件No.', '担当弁護士', '金額（円）', '着手金充当対象', 'メモ']);
+    shCost.getRange(1, 1, 1, 7).setFontWeight('bold').setBackground('#E8F5E9');
+    shCost.setFrozenRows(1);
+  }
+
+  // 3. LINE受信ログシート
+  let shLine = ss.getSheetByName('LINE受信ログ') || ss.insertSheet('LINE受信ログ');
+  if (shLine.getLastRow() === 0) {
+    shLine.appendRow(['受信日時', '送信者ID', 'メッセージ内容', 'URL判定', '魚拓Drive URL']);
+    shLine.getRange(1, 1, 1, 5).setFontWeight('bold').setBackground('#E8F3FF');
+    shLine.setFrozenRows(1);
+  }
+
+  // 4. 担当弁護士マスタに料金体系（回収金の着手金充当ルール）列がなければ追記
+  const shLaw = ss.getSheetByName('担当弁護士マスタ');
+  if (shLaw && shLaw.getLastColumn() < 7) {
+    shLaw.getRange(1, 7).setValue('回収金の着手金充当ルール').setFontWeight('bold').setBackground('#E8F5E9');
+  }
+}
+
+/**
+ * ============================================================================
+ * Webアプリ API：GET（アプリ画面へスプレッドシートの全データをJSONで返す）
+ * 運営者サーバーを経由せず、利用者本人のブラウザと直接通信する
+ * ============================================================================
+ */
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const readSheet = (name, headerRow) => {
+    const sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() <= headerRow) return [];
+    const values = sh.getDataRange().getValues();
+    const headers = values[headerRow - 1];
+    return values.slice(headerRow).filter(r => r.some(c => c !== '')).map(row => {
+      const obj = {};
+      headers.forEach((h, i) => { obj[String(h || ('col_' + i))] = row[i]; });
+      return obj;
+    });
+  };
+
+  const payload = {
+    ok: true,
+    syncedAt: new Date().toISOString(),
+    driveFolderId: PropertiesService.getScriptProperties().getProperty('DRIVE_FOLDER_ID') || '',
+    postsX: readSheet('投稿記事目録_X', 3),
+    postsBbs: readSheet('投稿記事目録_掲示板', 3),
+    reviewList: readSheet('開示検討リスト', 1),
+    lawyers: readSheet('担当弁護士マスタ', 1),
+    costs: readSheet('費用・回収管理', 1),
+  };
+
+  return ContentService
+    .createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * ============================================================================
+ * Webアプリ API：POST（アプリからの直接保存 ＆ LINE Bot Webhook 両対応）
+ * ============================================================================
+ */
+function doPost(e) {
+  const raw = e && e.postData ? e.postData.contents : '{}';
+  const body = JSON.parse(raw || '{}');
+
+  // A. LINE Bot Webhook の場合
+  if (Array.isArray(body.events)) {
+    return handleLineWebhook_(body.events);
+  }
+
+  // B. アプリ（ブラウザ）からの直接保存リクエストの場合
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const action = body.action || '';
+
+  if (action === 'add_review') {
+    setupExtendedSheets();
+    const sh = ss.getSheetByName('開示検討リスト');
+    const it = body.item || {};
+    sh.appendRow([
+      it.id || ('rv_' + Date.now()),
+      it.createdAt || Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd'),
+      it.category || 'target',
+      it.url || '',
+      it.title || '',
+      it.reason || '',
+      it.sub || '',
+      it.memo || ''
+    ]);
+    return jsonResponse_({ ok: true, action: 'add_review' });
+  }
+
+  if (action === 'add_cost') {
+    setupExtendedSheets();
+    const sh = ss.getSheetByName('費用・回収管理');
+    const c = body.cost || {};
+    sh.appendRow([
+      c.date || Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd'),
+      c.type || '実費',
+      c.caseNo || '',
+      c.lawyer || '',
+      Number(c.amount) || 0,
+      c.applyToRetainer ? 'はい' : 'いいえ',
+      c.memo || ''
+    ]);
+    return jsonResponse_({ ok: true, action: 'add_cost' });
+  }
+
+  return jsonResponse_({ ok: false, error: 'unknown_action' });
+}
+
+function handleLineWebhook_(events) {
+  setupExtendedSheets();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName('LINE受信ログ');
+  const props = PropertiesService.getScriptProperties();
+  const lineToken = props.getProperty('LINE_CHANNEL_ACCESS_TOKEN') || '';
+
+  events.forEach(ev => {
+    if (ev.type !== 'message' || !ev.message || ev.message.type !== 'text') return;
+    const text = ev.message.text || '';
+    const userId = (ev.source && ev.source.userId) || '';
+    const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm:ss');
+    const urlMatch = text.match(/https?:\/\/\S+/);
+    const isUrl = !!urlMatch;
+    sh.appendRow([now, userId, text, isUrl ? 'URLあり（魚拓対象）' : 'メモ', '']);
+
+    if (lineToken && ev.replyToken) {
+      const replyText = isUrl
+        ? `✅ URLを受け取り、スプレッドシートに記録しました！\n日時：${now}\nURL：${urlMatch[0]}`
+        : `📝 メモとしてスプレッドシートに記録しました！\n日時：${now}`;
+      UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', {
+        method: 'post',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + lineToken
+        },
+        payload: JSON.stringify({
+          replyToken: ev.replyToken,
+          messages: [{ type: 'text', text: replyText }]
+        })
+      });
+    }
+  });
+  return ContentService.createTextOutput('OK');
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
