@@ -1874,9 +1874,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCategoryMeta(cat) {
-    if (cat === "target") return { label: "🔥 やっつけたい垢", cls: "cat-target" };
-    if (cat === "evidence") return { label: "📎 証拠に使えそう", cls: "cat-evidence" };
-    return { label: "⚖️ 開示できそう", cls: "cat-disclosable" };
+    if (cat === "target") return { label: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> やっつけたい垢', cls: "cat-target" };
+    if (cat === "evidence") return { label: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> 証拠に使えそう', cls: "cat-evidence" };
+    return { label: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg> 開示できそう', cls: "cat-disclosable" };
   }
 
   function getStatusOptions(cat) {
@@ -2049,5 +2049,453 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener("DOMContentLoaded", renderReviewList);
   } else {
     renderReviewList();
+  }
+})();
+
+/* ============================================================================
+ * かんたん初期セットアップ（Googleログイン→自動構築）＆ 弁護士共有・権限管理
+ * ============================================================================ */
+(function () {
+  const LAWYER_SHARE_KEY = "kaiji_lawyer_shares_v1";
+  const DEFAULT_LAWYER_SHARES = [
+    {
+      id: "L001",
+      name: "神田 敬一 弁護士",
+      firm: "神田法律事務所",
+      email: "kanda@kanda-law.jp",
+      scope: "assigned",
+      role: "editor",
+      active: true,
+      token: "kanda-2026-share",
+    },
+  ];
+
+  function loadLawyerShares() {
+    try {
+      const raw = localStorage.getItem(LAWYER_SHARE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    return DEFAULT_LAWYER_SHARES.slice();
+  }
+
+  function saveLawyerShares(list) {
+    try {
+      localStorage.setItem(LAWYER_SHARE_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderLawyerShares() {
+    const list = loadLawyerShares();
+    const activeCount = list.filter((x) => x.active).length;
+
+    const badge = document.getElementById("lawyer-share-count-badge");
+    if (badge) {
+      badge.textContent = activeCount > 0 ? activeCount + "名共有中" : "共有なし";
+      badge.className = "more-acc-tag" + (activeCount > 0 ? " green" : "");
+    }
+
+    const inlineEl = document.getElementById("lawyer-share-inline-list");
+    if (inlineEl) {
+      inlineEl.innerHTML = list
+        .map((item) => {
+          const statusBadge = item.active
+            ? '<span style="font-size:10.5px;font-weight:700;color:#15803D;background:#DCFCE7;padding:2px 7px;border-radius:999px;">共有中</span>'
+            : '<span style="font-size:10.5px;font-weight:700;color:#64748B;background:#E2E8F0;padding:2px 7px;border-radius:999px;">解除済み</span>';
+          const scopeLabel = item.scope === "all" ? "全案件" : "担当案件のみ";
+          const roleLabel = item.role === "viewer" ? "閲覧のみ" : "編集可";
+          return `
+            <div style="border:1px solid #E2E8F0; border-radius:10px; padding:10px 12px; background:${item.active ? "#FFFFFF" : "#F8FAFC"}; opacity:${item.active ? "1" : "0.75"};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">${escapeHtml(item.name)}</div>
+                ${statusBadge}
+              </div>
+              <div style="font-size:11px; color:#64748B; margin-top:2px;">${escapeHtml(item.firm)} · ${scopeLabel} · ${roleLabel}</div>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                ${
+                  item.active
+                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:6px 8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:11px; font-weight:700; color:#0F172A; cursor:pointer;">🔗 共有リンクをコピー</button>
+                       <button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="padding:6px 10px; border:1px solid #FECACA; background:#FEF2F2; border-radius:8px; font-size:11px; font-weight:700; color:#DC2626; cursor:pointer;">共有解除</button>`
+                    : `<button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="flex:1; padding:6px 8px; border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; font-size:11px; font-weight:700; color:#15803D; cursor:pointer;">共有を再開する</button>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    const modalEl = document.getElementById("lawyer-share-modal-list");
+    if (modalEl) {
+      modalEl.innerHTML = list
+        .map((item) => {
+          const statusBadge = item.active
+            ? '<span style="font-size:10.5px;font-weight:700;color:#15803D;background:#DCFCE7;padding:2px 8px;border-radius:999px;">共有中</span>'
+            : '<span style="font-size:10.5px;font-weight:700;color:#64748B;background:#E2E8F0;padding:2px 8px;border-radius:999px;">解除済み</span>';
+          return `
+            <div style="border:1px solid #E2E8F0; border-radius:12px; padding:12px; background:${item.active ? "#FFFFFF" : "#F8FAFC"};">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <div style="font-size:13.5px; font-weight:800; color:#0F172A;">${escapeHtml(item.name)}</div>
+                  <div style="font-size:11.5px; color:#64748B; margin-top:2px;">${escapeHtml(item.firm)}（${escapeHtml(item.email)}）</div>
+                </div>
+                ${statusBadge}
+              </div>
+              <div style="display:flex; gap:6px; margin-top:10px;">
+                <select onchange="updateLawyerShareOption('${escapeHtml(item.id)}', 'scope', this.value)" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid #CBD5E1; font-size:11.5px; background:#fff;">
+                  <option value="assigned" ${item.scope !== "all" ? "selected" : ""}>範囲：担当案件のみ</option>
+                  <option value="all" ${item.scope === "all" ? "selected" : ""}>範囲：全案件</option>
+                </select>
+                <select onchange="updateLawyerShareOption('${escapeHtml(item.id)}', 'role', this.value)" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid #CBD5E1; font-size:11.5px; background:#fff;">
+                  <option value="editor" ${item.role !== "viewer" ? "selected" : ""}>権限：編集可</option>
+                  <option value="viewer" ${item.role === "viewer" ? "selected" : ""}>権限：閲覧のみ</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                ${
+                  item.active
+                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:12px; font-weight:700; color:#0F172A; cursor:pointer;">🔗 無料共有リンクをコピー</button>
+                       <button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="padding:8px 12px; border:1px solid #FECACA; background:#FEF2F2; border-radius:8px; font-size:12px; font-weight:700; color:#DC2626; cursor:pointer;">共有解除</button>`
+                    : `<button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="flex:1; padding:8px; border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; font-size:12px; font-weight:700; color:#15803D; cursor:pointer;">共有を再開する</button>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+  }
+
+  window.openLawyerShareModal = function () {
+    renderLawyerShares();
+    const el = document.getElementById("lawyer-share-modal");
+    if (el) el.classList.add("active");
+  };
+
+  window.closeLawyerShareModal = function () {
+    const el = document.getElementById("lawyer-share-modal");
+    if (el) el.classList.remove("active");
+  };
+
+  window.addLawyerShare = function () {
+    const nameEl = document.getElementById("ls-input-name");
+    const firmEl = document.getElementById("ls-input-firm");
+    const emailEl = document.getElementById("ls-input-email");
+    const scopeEl = document.getElementById("ls-input-scope");
+    const roleEl = document.getElementById("ls-input-role");
+
+    const name = (nameEl?.value || "").trim();
+    const firm = (firmEl?.value || "").trim() || "法律事務所";
+    const email = (emailEl?.value || "").trim();
+    if (!name || !email) {
+      if (typeof showToast === "function") showToast("弁護士名とメールアドレスを入力してください");
+      return;
+    }
+
+    const list = loadLawyerShares();
+    const id = "L" + String(list.length + 1).padStart(3, "0");
+    list.push({
+      id,
+      name,
+      firm,
+      email,
+      scope: scopeEl?.value || "assigned",
+      role: roleEl?.value || "editor",
+      active: true,
+      token: id.toLowerCase() + "-" + Math.random().toString(36).slice(2, 8),
+    });
+    saveLawyerShares(list);
+    if (nameEl) nameEl.value = "";
+    if (firmEl) firmEl.value = "";
+    if (emailEl) emailEl.value = "";
+    renderLawyerShares();
+    if (typeof showToast === "function") showToast(name + " への共有リンクを発行しました");
+  };
+
+  window.updateLawyerShareOption = function (id, key, val) {
+    const list = loadLawyerShares();
+    const target = list.find((x) => x.id === id);
+    if (!target) return;
+    target[key] = val;
+    saveLawyerShares(list);
+    renderLawyerShares();
+    if (typeof showToast === "function") showToast("共有設定を更新しました");
+  };
+
+  window.toggleLawyerShareStatus = function (id) {
+    const list = loadLawyerShares();
+    const target = list.find((x) => x.id === id);
+    if (!target) return;
+    if (target.active) {
+      const ok = window.confirm(
+        target.name +
+          "（" +
+          target.firm +
+          "）への共有を解除しますか？\n※解除しても、ご自身のGoogleドライブ上の証拠やスプレッドシートは消えません。"
+      );
+      if (!ok) return;
+      target.active = false;
+      saveLawyerShares(list);
+      renderLawyerShares();
+      if (typeof showToast === "function") showToast(target.name + " への共有を解除しました");
+    } else {
+      target.active = true;
+      saveLawyerShares(list);
+      renderLawyerShares();
+      if (typeof showToast === "function") showToast(target.name + " への共有を再開しました");
+    }
+  };
+
+  window.copyLawyerShareLink = function (id) {
+    const list = loadLawyerShares();
+    const target = list.find((x) => x.id === id);
+    if (!target) return;
+    const base = window.location.href.replace(/[^/]*$/, "");
+    const url = base + "lawyer-share.html?lawyer=" + encodeURIComponent(target.id) + "&scope=" + encodeURIComponent(target.scope) + "&token=" + encodeURIComponent(target.token);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(() => {});
+    }
+    if (typeof showToast === "function") {
+      showToast(target.name + " 用の無料共有リンクをコピーしました");
+    }
+  };
+
+  // --- Googleログイン → 自動セットアップ（フォルダ＆全6シートマスタ自動作成） ---
+  let setupTimers = [];
+
+  window.openGoogleSetupModal = function () {
+    setupTimers.forEach((t) => clearTimeout(t));
+    setupTimers = [];
+    const s1 = document.getElementById("gsetup-step-1");
+    const s2 = document.getElementById("gsetup-step-2");
+    const s3 = document.getElementById("gsetup-step-3");
+    if (s1) s1.style.display = "block";
+    if (s2) s2.style.display = "none";
+    if (s3) s3.style.display = "none";
+    const modal = document.getElementById("google-setup-modal");
+    if (modal) modal.classList.add("active");
+  };
+
+  window.closeGoogleSetupModal = function () {
+    setupTimers.forEach((t) => clearTimeout(t));
+    setupTimers = [];
+    const modal = document.getElementById("google-setup-modal");
+    if (modal) modal.classList.remove("active");
+  };
+
+  window.startGoogleAutoSetup = function () {
+    const s1 = document.getElementById("gsetup-step-1");
+    const s2 = document.getElementById("gsetup-step-2");
+    const s3 = document.getElementById("gsetup-step-3");
+    const bar = document.getElementById("gsetup-progress-bar");
+    const statusEl = document.getElementById("gsetup-bg-status");
+    const pctEl = document.getElementById("gsetup-bg-pct");
+
+    if (s1) s1.style.display = "none";
+    if (s2) s2.style.display = "block";
+    if (s3) s3.style.display = "none";
+
+    // スタイル初期化
+    document.querySelectorAll("#gsetup-step-2 .qa-chip").forEach((btn) => {
+      btn.style.cssText =
+        "padding:7px 11px; border-radius:999px; border:1px solid #CBD5E1; background:#fff; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer;";
+      btn.dataset.selected = "0";
+    });
+
+    const steps = [
+      { pct: 35, text: "⏳ 専用フォルダ「開示請求_証拠管理」を作成中…", delay: 700 },
+      { pct: 70, text: "⏳ 全6シートのマスタスプレッドシートを生成中…", delay: 1700 },
+      { pct: 100, text: "✅ フォルダ＆マスタの自動作成が完了しました！", delay: 2800 },
+    ];
+    if (bar) bar.style.width = "15%";
+    if (pctEl) pctEl.textContent = "15%";
+    if (statusEl) statusEl.textContent = "⏳ Googleアカウント認証中…";
+
+    steps.forEach((st) => {
+      const t = setTimeout(() => {
+        if (bar) bar.style.width = st.pct + "%";
+        if (pctEl) pctEl.textContent = st.pct + "%";
+        if (statusEl) statusEl.textContent = st.text;
+      }, st.delay);
+      setupTimers.push(t);
+    });
+  };
+
+  function styleQaChip(btn, selected) {
+    btn.dataset.selected = selected ? "1" : "0";
+    btn.style.background = selected ? "#EFF6FF" : "#FFFFFF";
+    btn.style.borderColor = selected ? "#2563EB" : "#CBD5E1";
+    btn.style.color = selected ? "#1D4ED8" : "#334155";
+  }
+
+  window.selectQaSingle = function (btn, group) {
+    document.querySelectorAll('#gsetup-step-2 .qa-chip[data-q="' + group + '"]').forEach((b) => {
+      styleQaChip(b, b === btn);
+    });
+    if (group === "lawyer") {
+      const box = document.getElementById("qa-lawyer-reg-box");
+      const val = btn.dataset.val;
+      if (box) box.style.display = val === "hired_one" || val === "hired_multi" ? "block" : "none";
+    }
+  };
+
+  window.toggleQaMulti = function (btn) {
+    styleQaChip(btn, btn.dataset.selected !== "1");
+  };
+
+  window.switchLawyerRegMode = function (mode) {
+    const mArea = document.getElementById("lreg-manual-area");
+    const sArea = document.getElementById("lreg-ss-area");
+    const mBtn = document.getElementById("btn-lreg-manual");
+    const sBtn = document.getElementById("btn-lreg-ss");
+    const isManual = mode === "manual";
+    if (mArea) mArea.style.display = isManual ? "flex" : "none";
+    if (sArea) sArea.style.display = isManual ? "none" : "block";
+    if (mBtn) {
+      mBtn.style.border = isManual ? "1.5px solid #2563EB" : "1px solid #CBD5E1";
+      mBtn.style.background = isManual ? "#EFF6FF" : "#fff";
+      mBtn.style.color = isManual ? "#1D4ED8" : "#334155";
+    }
+    if (sBtn) {
+      sBtn.style.border = !isManual ? "1.5px solid #2563EB" : "1px solid #CBD5E1";
+      sBtn.style.background = !isManual ? "#EFF6FF" : "#fff";
+      sBtn.style.color = !isManual ? "#1D4ED8" : "#334155";
+    }
+  };
+
+  window.handleLawyerScreenshotUpload = function (input) {
+    const preview = document.getElementById("lreg-ss-preview");
+    if (!input.files || !input.files[0] || !preview) return;
+    const fname = input.files[0].name;
+    preview.style.display = "block";
+    preview.innerHTML =
+      "✅ <b>" +
+      escapeHtml(fname) +
+      "</b> から読み取りました：<br>事務所名：神田法律事務所 / 住所：東京都千代田区… / 弁護士：神田 敬一（マスタへ自動反映されます）";
+  };
+
+  window.toggleLineImportBox = function (btn) {
+    const box = document.getElementById("qa-line-import-box");
+    if (box) box.style.display = btn.dataset.selected === "1" ? "block" : "none";
+  };
+
+  window.handleLineHistoryUpload = function (input) {
+    const res = document.getElementById("qa-line-import-result");
+    if (!input.files || !input.files[0] || !res) return;
+    const fname = input.files[0].name;
+    res.style.display = "block";
+    res.innerHTML =
+      "✅ 「" +
+      escapeHtml(fname) +
+      "」からURL・期日・金額メモを抽出し、マスタ登録を予約しました。<br>🗑️ 元のLINEトークデータは即座に破棄しました。";
+    input.value = "";
+  };
+
+  window.finishGoogleAutoSetup = function (skipped) {
+    setupTimers.forEach((t) => clearTimeout(t));
+    setupTimers = [];
+    const s2 = document.getElementById("gsetup-step-2");
+    const s3 = document.getElementById("gsetup-step-3");
+    if (s2) s2.style.display = "none";
+    if (s3) s3.style.display = "block";
+
+    const nick = (document.getElementById("qa-nickname")?.value || "").trim();
+    const nickEl = document.getElementById("gsetup-done-nick");
+    if (nickEl) nickEl.textContent = nick || "未設定（あとから変更できます）";
+
+    const sheetInput = document.getElementById("gs-sheet-url");
+    const driveInput = document.getElementById("gs-drive-url");
+    if (sheetInput && !sheetInput.value) {
+      sheetInput.value = "https://docs.google.com/spreadsheets/d/auto-generated-kaiji-master-6sheets/edit";
+    }
+    if (driveInput && !driveInput.value) {
+      driveInput.value = "https://drive.google.com/drive/folders/auto-generated-kaiji-evidence-folder";
+    }
+    if (typeof saveGsConfig === "function") {
+      try { saveGsConfig(); } catch (_) {}
+    }
+    if (typeof showToast === "function") {
+      showToast(skipped ? "自動セットアップが完了しました！" : "回答内容を反映し、マスタを作成しました！");
+    }
+  };
+
+  // --- 30秒チュートリアル ---
+  const TUTORIAL_STEPS = [
+    {
+      icon: "🧭",
+      title: "ホーム画面の見方",
+      body: "ホーム画面では、すべての開示請求の進捗が一目でわかります。<b>「あなたの番（赤）」</b>と<b>「弁護士の番（緑）」</b>でボールの所在が色分けされるので、今やるべきことが迷わずわかります。",
+    },
+    {
+      icon: "📸",
+      title: "最初の証拠・案件を登録しよう",
+      body: "投稿のURLを貼るだけで、改ざん防止ハッシュ付きの魚拓（スクリーンショット）と案件マスタが自動作成されます。すでにある書類やLINEトーク履歴（読み取り後即削除）からもまとめて取り込めます。",
+    },
+    {
+      icon: "🤝",
+      title: "何から手をつけようか困ったときは…",
+      body: "<b>何から手をつけようか困ったときは、あなたのボールを弁護士にわたしてみてください！</b><br><br>アプリが今の進捗に合わせて「今できそうなタスク」を提案してくれるので、ひとつずつ進めるだけで大丈夫です。",
+    },
+    {
+      icon: "⚖️",
+      title: "弁護士への共有は無料でワンタップ",
+      body: "右上の「共有」または設定の「弁護士への共有・権限管理」から専用リンクを送るだけで共有完了です。<b>弁護士側のアプリ課金は一切不要</b>で、複数事務所への分離や共有解除もいつでも行えます。",
+    },
+  ];
+  let tutIndex = 0;
+
+  function renderTutorialStep() {
+    const st = TUTORIAL_STEPS[tutIndex] || TUTORIAL_STEPS[0];
+    const badge = document.getElementById("tut-step-badge");
+    const icon = document.getElementById("tut-icon");
+    const title = document.getElementById("tut-title");
+    const body = document.getElementById("tut-body");
+    const prevBtn = document.getElementById("tut-prev-btn");
+    const nextBtn = document.getElementById("tut-next-btn");
+    if (badge) badge.textContent = "ステップ " + (tutIndex + 1) + " / " + TUTORIAL_STEPS.length;
+    if (icon) icon.textContent = st.icon;
+    if (title) title.textContent = st.title;
+    if (body) body.innerHTML = st.body;
+    if (prevBtn) prevBtn.style.display = tutIndex === 0 ? "none" : "inline-block";
+    if (nextBtn) nextBtn.textContent = tutIndex === TUTORIAL_STEPS.length - 1 ? "はじめる 🎉" : "次へ";
+  }
+
+  window.openTutorialModal = function () {
+    tutIndex = 0;
+    renderTutorialStep();
+    const el = document.getElementById("tutorial-modal");
+    if (el) el.classList.add("active");
+  };
+
+  window.closeTutorialModal = function () {
+    const el = document.getElementById("tutorial-modal");
+    if (el) el.classList.remove("active");
+  };
+
+  window.moveTutorialStep = function (delta) {
+    const next = tutIndex + delta;
+    if (next < 0) return;
+    if (next >= TUTORIAL_STEPS.length) {
+      window.closeTutorialModal();
+      return;
+    }
+    tutIndex = next;
+    renderTutorialStep();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderLawyerShares);
+  } else {
+    renderLawyerShares();
   }
 })();
