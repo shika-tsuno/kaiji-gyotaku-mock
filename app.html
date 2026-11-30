@@ -266,8 +266,12 @@
           </div>
         </div>
 
-        <!-- 2. いまのボール持ち（既存コート図） -->
-        <div class="hv2-sec" id="home-ballcard">
+        <!-- 2. いまのボール持ち（量だけ表示＋タスクページへ誘導） -->
+        <div class="hv2-sec" id="home-ballcard" onclick="handleTabClick('tasks')" style="cursor:pointer;">
+          <div class="hv2-hd">
+            <b>いまのボール持ち</b>
+            <button type="button" class="hv2-link" onclick="event.stopPropagation(); handleTabClick('tasks')">詳しくはこちら ›</button>
+          </div>
           <div class="sr-court" id="home-court">
             <div class="sr-side me" data-s="me">
               <svg class="sr-fig" viewBox="0 0 100 134"></svg>
@@ -286,7 +290,6 @@
               <div class="sr-pile"></div>
             </div>
           </div>
-          <div class="sr-bl" id="home-blist"></div>
         </div>
 
         <!-- 3. 月間カレンダー -->
