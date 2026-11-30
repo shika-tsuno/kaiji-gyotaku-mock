@@ -82,56 +82,95 @@
   box-shadow: none !important;
 }
 
-/* 3. 2週間スケジュールカレンダー＋進捗バナー */
+/* 3. 月間カレンダー（クリーン・ガイドライン準拠） */
+.hv2-cal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.hv2-cal-month {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+  letter-spacing: 0.01em;
+}
+
+.hv2-cal-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.hv2-cal-nav button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.22));
+  background: var(--color-bg-surface, #FFFFFF);
+  color: var(--color-text-primary, #3B3054);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
 .hv2-cal-dow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   text-align: center;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  color: var(--color-text-tertiary, #9B8FB2);
-  margin-bottom: 6px;
+  color: var(--color-text-secondary, #7E7296);
+  background: var(--color-bg-subtle, #FAF5F2);
+  border-radius: var(--radius-md, 10px);
+  padding: 8px 0;
+  margin-bottom: 8px;
 }
 
 .hv2-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px 4px;
-  margin-bottom: 14px;
+  row-gap: 6px;
 }
 
 .hv2-day {
   height: 36px;
-  border-radius: 999px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--color-text-primary, #3B3054);
-  background: var(--color-bg-base, #F4F2F1);
   position: relative;
 }
 
-.hv2-day.has-event {
-  background: var(--color-accent-soft, rgba(194, 67, 42, 0.12));
-  color: var(--color-accent, #C2432A);
+.hv2-day.muted {
+  color: var(--color-text-tertiary, #9B8FB2);
+  opacity: 0.5;
 }
 
-.hv2-day.today {
+.hv2-day.today span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   background: var(--color-accent, #C2432A);
   color: #FFFFFF;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .hv2-day.has-dot::after {
   content: "";
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--color-accent, #C2432A);
   position: absolute;
-  bottom: 4px;
+  top: 5px;
+  right: 10px;
 }
 
 .hv2-prog-banner {
