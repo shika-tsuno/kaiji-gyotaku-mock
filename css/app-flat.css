@@ -165,3 +165,58 @@ body,
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08) !important;
   border-top: 1px solid var(--flat-border) !important;
 }
+
+
+/* ==========================================================================
+   案件一覧（#view-cases / .c33-*）のフラット（ベタ置き）化
+   ========================================================================== */
+#view-cases .sr-body {
+  padding: 0 0 96px !important;
+}
+
+.c33-prow {
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  background: var(--flat-surface-subtle) !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+}
+
+.c33-search {
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  background: var(--flat-bg) !important;
+  box-shadow: none !important;
+}
+
+.c33-gh {
+  margin: 0 !important;
+  padding: 8px 16px !important;
+  background: var(--flat-section-gap) !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  font-size: 12px !important;
+}
+
+.c33-grp {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  box-shadow: none !important;
+  background: var(--flat-bg) !important;
+  overflow: visible !important;
+}
+
+.c33-row {
+  padding: 13px 16px !important;
+  border-radius: 0 !important;
+  background: var(--flat-bg) !important;
+}
+
+.c33-row + .c33-row::before {
+  left: 16px !important;
+  right: 0 !important;
+  background: var(--flat-border) !important;
+}
