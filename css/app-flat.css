@@ -1,14 +1,17 @@
 /* ==========================================================================
-   AKASHI フラット（ベタ置き）版 スタイル上書き
-   既存のカード型・フロート型（影・角丸・外余白）を解除し、
-   全面白背景＋区切り線ベースのすっきりしたベタ置きUIに変換する。
+   AKASHI フラット（ベタ置き）版 スタイル上書き（デザインガイドライン準拠）
+   ・色・線・余白はすべて app.css の統一デザイントークンを使用
+   ・カード型の「浮き（影・外余白・大きな角丸）」を解除し、
+     全面白背景＋16pxインセット＋区切り線ベースのフラットUIへ変換
    ========================================================================== */
 
 :root {
-  --flat-bg: #ffffff;
-  --flat-section-gap: #f3eff1;
-  --flat-border: #e8e0e3;
-  --flat-surface-subtle: #faf8f9;
+  --flat-bg: var(--color-bg-surface, #FFFFFF);
+  --flat-section-gap: var(--color-bg-base, #F4F2F1);
+  --flat-border: var(--color-border-subtle, rgba(155, 143, 178, 0.18));
+  --flat-border-strong: var(--color-border-strong, rgba(155, 143, 178, 0.28));
+  --flat-surface-subtle: var(--color-bg-subtle, #FAF5F2);
+  --flat-inset: var(--hdr-side-inset, 16px);
 }
 
 /* ページ全体のベース背景を白に統一 */
@@ -32,7 +35,7 @@ body,
 /* ホーム・タスク・分析などのカード（.sr-card）をベタ置きセクション化 */
 .sr-card {
   margin: 0 !important;
-  padding: 16px 16px 18px !important;
+  padding: 16px var(--flat-inset) 18px !important;
   background: var(--flat-bg) !important;
   border: none !important;
   border-bottom: 8px solid var(--flat-section-gap) !important;
@@ -44,7 +47,7 @@ body,
   border-bottom: none !important;
 }
 
-/* ホーム上部のサマリーカード・バブル・応援バーもフラット化 */
+/* ホーム上部のサマリー・応援バー等もフラット化 */
 .sr-top,
 .home-summary-grid,
 .home-summary-card,
@@ -63,22 +66,78 @@ body,
   background: var(--flat-bg) !important;
 }
 
-/* 投稿詳細（カルテ画面）のシート類をベタ置き化 */
+/* ==========================================================================
+   投稿詳細（#view-post-detail）のガイドライン準拠フラット化
+   ========================================================================== */
 #view-post-detail .scroll-content {
-  padding: 0 0 88px !important;
+  padding: 0 0 96px !important;
   gap: 0 !important;
 }
 
-.karte-sheet,
-.karte-card,
-.detail-card,
-.card,
-.panel,
-.box,
-.case-card,
-.post-card,
-.item-card,
-.list-card,
+/* 対象アカウント・投稿ヘッダー：フルワイド＋16pxインセット＋8pxセクション帯 */
+#view-post-detail > .screen > .scroll-content > .karte-sheet {
+  margin: 0 !important;
+  padding: 14px var(--flat-inset) !important;
+  background: var(--flat-bg) !important;
+  border: none !important;
+  border-bottom: 8px solid var(--flat-section-gap) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 各タブパネル（投稿・アカウント・発信者・書類・チャット）の直下ブロックを整列 */
+#view-post-detail .karte-panel {
+  gap: 0 !important;
+}
+
+#view-post-detail .karte-panel > * {
+  margin: 0 !important;
+  padding: 16px var(--flat-inset) !important;
+  background: var(--flat-bg) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 8px solid var(--flat-section-gap) !important;
+}
+
+#view-post-detail .karte-panel > *:last-child {
+  border-bottom: none !important;
+}
+
+/* 魚拓原本プレビュー（.shot）：証拠枠としての視認性は保ちつつ影を消し16pxインセット内に収める */
+#view-post-detail .karte-panel > .shot {
+  margin: 16px var(--flat-inset) !important;
+  padding: 0 !important;
+  border: 1px solid var(--flat-border-strong) !important;
+  border-radius: var(--radius-md, 10px) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+/* パネル内の入れ子カード（手続の進捗タイムライン枠など）：二重枠・影を解除してベタ置き */
+#view-post-detail .karte-panel .card,
+#view-post-detail .karte-panel .karte-sheet,
+#view-post-detail .karte-panel .karte-card,
+#view-post-detail .karte-panel .detail-card {
+  margin: 0 !important;
+  padding: 8px 0 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 進捗追加ボタン等の強い影を抑えてガイドライン準拠のフラットボタンに */
+#view-post-detail [onclick="openAddProgressModal()"] {
+  box-shadow: none !important;
+  border-radius: var(--radius-md, 10px) !important;
+}
+
+/* ==========================================================================
+   その他・開示検討リスト等のフラット化
+   ========================================================================== */
 .more-card,
 .more-acc,
 .more-section,
@@ -95,24 +154,18 @@ body,
   border-bottom: 1px solid var(--flat-border) !important;
 }
 
-.karte-sheet {
-  padding: 16px !important;
-  border-bottom: 8px solid var(--flat-section-gap) !important;
-}
-
-/* 開示検討リストのアイテムも区切り線リストに */
 .review-list {
   gap: 0 !important;
 }
 
 .review-item {
-  padding: 14px 2px !important;
+  padding: 14px 0 !important;
 }
 
 .review-item-reason {
   background: var(--flat-surface-subtle) !important;
-  border-radius: 4px !important;
-  border-left: 3px solid var(--flat-border) !important;
+  border-radius: var(--radius-sm, 6px) !important;
+  border-left: 3px solid var(--flat-border-strong) !important;
 }
 
 .review-form {
@@ -121,21 +174,63 @@ body,
   border-bottom: 1px solid var(--flat-border) !important;
 }
 
-/* 案件一覧のグループ・リスト行もフルワイドのフラットリストに */
-.cases-list,
-.case-group,
-.group-list {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  gap: 0 !important;
+/* ==========================================================================
+   案件一覧（#view-cases / .c33-*）のフラット化
+   ========================================================================== */
+#view-cases .sr-body {
+  padding: 0 0 96px !important;
 }
 
-.case-card,
-.post-card {
-  padding: 14px 16px !important;
+.c33-prow {
+  margin: 0 !important;
+  padding: 10px var(--flat-inset) !important;
+  background: var(--flat-surface-subtle) !important;
+  border-bottom: 1px solid var(--flat-border) !important;
 }
 
-/* ボタン・バッジ・タブの過度な影を抑えてフラットに */
+.c33-search {
+  margin: 0 !important;
+  padding: 10px var(--flat-inset) !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  background: var(--flat-bg) !important;
+  box-shadow: none !important;
+}
+
+.c33-gh {
+  margin: 0 !important;
+  padding: 8px var(--flat-inset) !important;
+  background: var(--flat-section-gap) !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  font-size: 12px !important;
+}
+
+.c33-grp {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid var(--flat-border) !important;
+  box-shadow: none !important;
+  background: var(--flat-bg) !important;
+  overflow: visible !important;
+}
+
+.c33-row {
+  padding: 13px var(--flat-inset) !important;
+  border-radius: 0 !important;
+  background: var(--flat-bg) !important;
+}
+
+.c33-row + .c33-row::before {
+  left: var(--flat-inset) !important;
+  right: 0 !important;
+  background: var(--flat-border) !important;
+}
+
+/* ==========================================================================
+   ヘッダー・タブバー・モーダルのフラット化
+   ========================================================================== */
 .tabbar,
 .bottom-nav,
 .main-page-header,
@@ -155,68 +250,11 @@ body,
   border-bottom: 1px solid var(--flat-border) !important;
 }
 
-/* フローティングボタン（FAB）の強い影も控えめなフラット調に */
 .tab-fab-btn {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: 0 1px 3px rgba(59, 48, 84, 0.14) !important;
 }
 
-/* モーダルも角丸・影を抑えたクリーンな印象に */
 .modal-sheet {
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 -2px 12px rgba(59, 48, 84, 0.08) !important;
   border-top: 1px solid var(--flat-border) !important;
-}
-
-
-/* ==========================================================================
-   案件一覧（#view-cases / .c33-*）のフラット（ベタ置き）化
-   ========================================================================== */
-#view-cases .sr-body {
-  padding: 0 0 96px !important;
-}
-
-.c33-prow {
-  margin: 0 !important;
-  padding: 10px 16px !important;
-  background: var(--flat-surface-subtle) !important;
-  border-bottom: 1px solid var(--flat-border) !important;
-}
-
-.c33-search {
-  margin: 0 !important;
-  padding: 10px 16px !important;
-  border-radius: 0 !important;
-  border: none !important;
-  border-bottom: 1px solid var(--flat-border) !important;
-  background: var(--flat-bg) !important;
-  box-shadow: none !important;
-}
-
-.c33-gh {
-  margin: 0 !important;
-  padding: 8px 16px !important;
-  background: var(--flat-section-gap) !important;
-  border-bottom: 1px solid var(--flat-border) !important;
-  font-size: 12px !important;
-}
-
-.c33-grp {
-  margin: 0 !important;
-  border-radius: 0 !important;
-  border: none !important;
-  border-bottom: 1px solid var(--flat-border) !important;
-  box-shadow: none !important;
-  background: var(--flat-bg) !important;
-  overflow: visible !important;
-}
-
-.c33-row {
-  padding: 13px 16px !important;
-  border-radius: 0 !important;
-  background: var(--flat-bg) !important;
-}
-
-.c33-row + .c33-row::before {
-  left: 16px !important;
-  right: 0 !important;
-  background: var(--flat-border) !important;
 }
