@@ -116,17 +116,24 @@ body,
   overflow: hidden !important;
 }
 
-/* パネル内の入れ子カード（手続の進捗タイムライン枠など）：二重枠・影を解除してベタ置き */
+/* パネル内の入れ子カード（手続の進捗タイムライン枠・アカウント/発信者/書類の .k-card 等）：二重枠・影を解除してベタ置き */
 #view-post-detail .karte-panel .card,
+#view-post-detail .karte-panel .k-card,
 #view-post-detail .karte-panel .karte-sheet,
 #view-post-detail .karte-panel .karte-card,
 #view-post-detail .karte-panel .detail-card {
   margin: 0 !important;
-  padding: 8px 0 0 !important;
+  padding: 4px 0 0 !important;
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+#view-post-detail .karte-panel .k-card .k-row,
+#view-post-detail .karte-panel .k-card .k-item {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* 進捗追加ボタン等の強い影を抑えてガイドライン準拠のフラットボタンに */
