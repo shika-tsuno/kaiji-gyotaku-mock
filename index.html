@@ -12,6 +12,8 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261125x">
+<link rel="stylesheet" href="css/app-flat.css?v=20261130d">
+<link rel="stylesheet" href="css/home-v2.css?v=20261130d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -127,214 +129,361 @@
           </div>
           <div class="sr-rbtn soft" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
         </div>
+
+        <!-- 落ち込む分析（クリックで展開） -->
+        <div class="hv2-gloom-wrap" id="analytics-gloom-card">
+          <button type="button" class="hv2-gloom-toggle" onclick="(function(btn){var b=document.getElementById('gloom-body');var o=b.classList.toggle('open');btn.querySelector('.hv2-gloom-chev').textContent=o?'閉じる ▲':'見る ▼';})(this)">
+            <div class="hv2-gloom-toggle-l">
+              <div class="hv2-gloom-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>落ち込む分析</div>
+              <div class="hv2-gloom-sub">必要なデータですが、見ると気持ちが沈む場合があります。見たいときだけ開いてください</div>
+            </div>
+            <span class="hv2-gloom-chev">見る ▼</span>
+          </button>
+          <div class="hv2-gloom-body" id="gloom-body">
+            <!-- 開示通らなかった内訳 円グラフ -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">開示が通らなかった内訳（計 8件）</div>
+              <div class="hv2-gloom-pie-row">
+                <div class="hv2-donut" style="flex:none; background:conic-gradient(#5A4E52 0% 38%, #C2432A 38% 63%, #A67C68 63% 88%, #9B8FB2 88% 100%);">
+                  <div class="hv2-donut-in"><b>8件</b><small>未開示</small></div>
+                </div>
+                <div class="hv2-legend">
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#5A4E52;"></i>弁護士却下（受任見送り）</span><b>3件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>裁判所で却下</span><b>2件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#A67C68;"></i>プロバイダまで（ログ切れ等）</span><b>2件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#9B8FB2;"></i>IP開示まで（特定不可）</span><b>1件</b></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 今かかったお金 -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">これまでにかかったお金（累計）</div>
+              <div class="hv2-cost-row"><span>弁護士着手金（計）</span><b>¥1,980,000</b></div>
+              <div class="hv2-cost-row"><span>実費（印紙・郵券・仮処分担保等）</span><b>¥142,000</b></div>
+              <div class="hv2-cost-row"><span>回収済み金額（示談金等）</span><b>-¥1,200,000</b></div>
+              <div class="hv2-cost-row total"><span>現在の実質持ち出し額</span><b>¥922,000</b></div>
+            </div>
+
+            <!-- 4カテゴリ別の理由ランキング（件数・%） -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">弁護士却下（受任見送り）の理由ランキング</div>
+              <div class="hv2-cost-row"><span>1. 権利侵害の明白性が弱い</span><b>2件（67%）</b></div>
+              <div class="hv2-cost-row"><span>2. 費用対効果が見合わない</span><b>1件（33%）</b></div>
+            </div>
+
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">裁判所却下の理由ランキング</div>
+              <div class="hv2-cost-row"><span>1. 意見・論評の範囲内と判断</span><b>1件（50%）</b></div>
+              <div class="hv2-cost-row"><span>2. 同定可能性（本人特定）が不十分</span><b>1件（50%）</b></div>
+            </div>
+
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">プロバイダ却下の理由ランキング</div>
+              <div class="hv2-cost-row"><span>1. 通信ログの保存期間切れ</span><b>1件（50%）</b></div>
+              <div class="hv2-cost-row"><span>2. 該当タイムスタンプの記録なし</span><b>1件（50%）</b></div>
+            </div>
+
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">IPから個人にたどり着けない理由ランキング</div>
+              <div class="hv2-cost-row"><span>1. 海外プロバイダ・VPN経由</span><b>1件（50%）</b></div>
+              <div class="hv2-cost-row"><span>2. 公共Wi-Fi・ネットカフェ利用</span><b>1件（50%）</b></div>
+            </div>
+
+            <!-- AI 改善アドバイス（更新ボタンで再分析） -->
+            <div class="hv2-ai-box" id="gloom-ai-advice">
+              <div class="hv2-ai-hd">
+                <div class="hv2-ai-title">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>AI 改善アドバイス</span>
+                </div>
+                <button type="button" class="hv2-ai-btn" onclick="refreshGloomAiAdvice(this)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  <span>更新</span>
+                </button>
+              </div>
+              <ul class="hv2-ai-list" id="gloom-ai-list">
+                <li><strong>「明白性不足」での却下を減らす：</strong>意見・論評とみなされやすい投稿単体ではなく、事実の摘示（虚偽の経歴・犯罪歴の断定等）を含む別投稿をセットで提出すると開示率が上がる傾向があります。</li>
+                <li><strong>ログ保存期間切れを先回りで防ぐ：</strong>掲示板・モバイル回線は3ヶ月前後で記録が消えるため、発見から2週間以内のログ保存要請を優先するのが効果的です。</li>
+                <li><strong>回収効率の改善：</strong>現在の開示成功率は60%です。名誉毀損（55%）の案件を優先して進めることで、実質持ち出し額（¥922,000）の早期回収が見込めます。</li>
+              </ul>
+              <div class="hv2-ai-meta" id="gloom-ai-meta">最終分析：2026/11/30 19:40（開示率60%・未開示8件をもとに分析）</div>
+            </div>
+            <script>
+              window.refreshGloomAiAdvice = function(btn) {
+                var list = document.getElementById('gloom-ai-list');
+                var meta = document.getElementById('gloom-ai-meta');
+                if (!list) return;
+                btn.disabled = true;
+                var span = btn.querySelector('span');
+                if (span) span.textContent = '分析中...';
+                var sets = [
+                  [
+                    '<strong>同定可能性の補強が有効：</strong>裁判所却下の50%が本人特定の弱さです。前後のリプライや引用元の文脈も魚拓に含めると通りやすくなります。',
+                    '<strong>同一アカウントの別投稿を活用：</strong>却下された投稿でも、同じ発信者の別投稿（保存済み3件）から再申立てすることで、着手金を抑えつつ開示を狙えます。',
+                    '<strong>VPN・海外IPの事前見極め：</strong>IP止まりを防ぐため、複数回投稿しているアカウントは時間帯・回線が異なる投稿を複数ピックアップしておくと特定率が上がります。'
+                  ],
+                  [
+                    '<strong>「明白性不足」での却下を減らす：</strong>意見・論評とみなされやすい投稿単体ではなく、事実の摘示（虚偽の経歴・犯罪歴の断定等）を含む別投稿をセットで提出すると開示率が上がる傾向があります。',
+                    '<strong>ログ保存期間切れを先回りで防ぐ：</strong>掲示板・モバイル回線は3ヶ月前後で記録が消えるため、発見から2週間以内のログ保存要請を優先するのが効果的です。',
+                    '<strong>回収効率の改善：</strong>現在の開示成功率は60%です。名誉毀損（55%）の案件を優先して進めることで、実質持ち出し額（¥922,000）の早期回収が見込めます。'
+                  ]
+                ];
+                var idx = Number(list.dataset.idx || 0);
+                setTimeout(function() {
+                  list.innerHTML = sets[idx % sets.length].map(function(t){ return '<li>' + t + '</li>'; }).join('');
+                  list.dataset.idx = String(idx + 1);
+                  var d = new Date();
+                  var ts = d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+                  if (meta) meta.textContent = '最終分析：' + ts + '（最新の開示率・却下傾向をもとに再分析）';
+                  if (span) span.textContent = '更新';
+                  btn.disabled = false;
+                  if (typeof showToast === 'function') showToast('AIアドバイスを更新しました');
+                }, 450);
+              };
+            </script>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- 3. ホームビュー（添付1枚目・初期表示） -->
-    <div id="view-home" class="view-page sr-view active">
+    <div id="view-home" class="view-page sr-view active hv2-home">
       <div class="main-page-header"><img src="akashi-logo.png" alt="AKASHI" class="home-brand-logo"></div>
       <div class="sr-body">
-        <!-- ホーム上部サマリー：次にやること / 未読連絡 / 今後の予定 / 最近の進捗 / 応援バナー -->
-        <div class="sr-card" onclick="handleTabClick('tasks')" style="cursor:pointer;">
-          <div class="sr-hd" style="margin-bottom:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="#C2432A" style="flex:none;"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.6 2.6L16.2 9.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-            <b style="font-size:15px;">次にやること</b>
-            <span class="sr-pill-tag">あと2日</span>
+
+        <!-- 1. クイック操作 -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>クイック操作</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('more')">その他 ›</button>
           </div>
-          <div style="display:flex; align-items:center; justify-content:space-between; padding-left:28px;">
-            <div>
-              <div style="font-size:14.5px; font-weight:700; color:#2B2433;">訴訟委任状に署名・押印</div>
-              <div style="font-size:11.5px; color:#6F6478; margin-top:2px;">（期限：11/21 金）</div>
-            </div>
-            <span class="sr-chev">›</span>
+          <div class="hv2-quick">
+            <button type="button" class="hv2-qbtn primary" onclick="openAddUrlModal ? openAddUrlModal() : handleTabClick('cases')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>URL登録</span></button>
+            <button type="button" class="hv2-qbtn" onclick="window.open('capture-tool.html','_blank')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>魚拓</span></button>
+            <button type="button" class="hv2-qbtn" onclick="handleTabClick('tasks')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>検討メモ</span></button>
+            <button type="button" class="hv2-qbtn" onclick="openChatFromBubble()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>弁護士</span></button>
           </div>
         </div>
 
-        <div class="sr-card" onclick="openChatFromBubble()" style="cursor:pointer;">
-          <div class="sr-hd" style="margin-bottom:6px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="#C2432A" style="flex:none;"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-            <b style="font-size:15px;">弁護士からの未読連絡</b>
-            <span class="sr-badge">1</span>
-            <span class="sr-chev">›</span>
-          </div>
-          <div style="padding-left:28px; font-size:13px; color:#4A3E43;">「今後の進め方について…」</div>
-        </div>
-
-        <div class="sr-card">
-          <div class="sr-hd" style="margin-bottom:8px;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <b style="font-size:15px;">今後の予定</b>
-            <a onclick="handleTabClick('cases')" style="font-size:11.5px; color:#6F6478;">すべて見る ›</a>
-          </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')" style="padding:7px 0 7px 26px;">
-            <span class="sr-d" style="width:44px;">11/30</span>
-            <div class="sr-tx"><b style="font-weight:600;">振込予定（30万円）</b></div>
-            <span class="sr-pill-tag">要確認</span>
-          </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')" style="padding:7px 0 2px 26px;">
-            <span class="sr-d" style="width:44px;">12/5</span>
-            <div class="sr-tx"><b style="font-weight:600;">裁判所 期日</b></div>
-          </div>
-        </div>
-
-        <div class="sr-card" onclick="handleTabClick('cases')" style="cursor:pointer;">
-          <div class="sr-hd" style="margin-bottom:8px;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="#C2432A" style="flex:none;"><rect x="3" y="13" width="3.5" height="8" rx="1"/><rect x="10.25" y="8" width="3.5" height="13" rx="1"/><rect x="17.5" y="3" width="3.5" height="18" rx="1"/></svg>
-            <b style="font-size:15px;">最近の進捗</b>
-            <a style="font-size:11.5px; color:#6F6478;">すべて見る ›</a>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px; padding-left:26px; font-size:13px; color:#2B2433;">
-            <span style="width:8px; height:8px; border-radius:50%; background:#C2432A; flex:none;"></span>
-            <b style="flex:none;">昨日</b>
-            <span style="color:#4A3E43;">開示中の案件が1件進みました</span>
-          </div>
-        </div>
-
-        <div style="margin:0 16px 12px; padding:12px 14px; border-radius:16px; background:rgba(194,67,42,0.10); border:1px solid rgba(194,67,42,0.14); display:flex; align-items:center; gap:10px;">
-          <span style="font-size:20px; flex:none;">💡</span>
-          <div style="flex:1; font-size:12.5px; font-weight:600; color:#4A3E43; line-height:1.5;">
-            この調子です！<br>あと3件で、すべての手続きが完了します。
-          </div>
-          <span style="font-size:28px; flex:none; line-height:1;">🐔</span>
-        </div>
-
-        <!-- 開示の進捗（マイルストーン） -->
-        <div class="sr-card">
-          <div class="sr-hd">
-            <b>開示の進捗</b>
-            <span class="sr-hd-sub">コマ1つ＝案件1件</span>
-          </div>
-          <div class="sr-ms" id="home-ms"></div>
-        </div>
-
-        <!-- いま ボールを持っているのは？ -->
-        <div class="sr-card" id="home-ballcard">
-          <div class="sr-hd"><b>いま ボールを持っているのは？</b></div>
+        <!-- 2. いまのボール持ち（既存コート図） -->
+        <div class="hv2-sec" id="home-ballcard">
           <div class="sr-court" id="home-court">
             <div class="sr-side me" data-s="me">
               <svg class="sr-fig" viewBox="0 0 100 134"></svg>
-              <div class="sr-pile"></div>
               <div class="sr-who">あなた</div>
               <div class="sr-cnt"><span>0</span><small>個</small></div>
+              <div class="sr-pile"></div>
             </div>
             <div class="sr-arc">
               <svg viewBox="0 0 120 44"><path d="M8 40 Q60 -6 112 40" fill="none" stroke="#C9BCC4" stroke-width="2" stroke-dasharray="3 4"/><path d="M104 34 L112 40 L102 42" fill="none" stroke="#C9BCC4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              ボール＝次に動く人
+              ボール＝<br>次に動く人
             </div>
             <div class="sr-side law" data-s="law">
               <svg class="sr-fig" viewBox="0 0 100 134"></svg>
-              <div class="sr-pile"></div>
               <div class="sr-who">神田弁護士</div>
               <div class="sr-cnt"><span>0</span><small>個</small></div>
+              <div class="sr-pile"></div>
             </div>
           </div>
           <div class="sr-bl" id="home-blist"></div>
         </div>
 
-        <!-- ひよこ階段 ＆ 収支 -->
-        <div class="sr-card">
-          <div class="sr-bars" id="home-bars"></div>
-          <div class="sr-labels">
-            <span>準備中</span><span>開示中</span><span>相手判明</span><span style="color:var(--sr-tint)">解決</span>
-          </div>
-          <div class="sr-money">
-            <div>
-              <div class="l">いまの収支</div>
-              <div class="v">+10.4<small>万円</small></div>
-              <div class="s">入金40万 − 支払29.6万</div>
+        <!-- 3. 月間カレンダー -->
+        <div class="hv2-sec">
+          <div class="hv2-cal-top">
+            <div class="hv2-cal-month">2026年12月</div>
+            <div class="hv2-cal-nav">
+              <button type="button" aria-label="前月"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button type="button" aria-label="翌月"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
             </div>
+          </div>
+          <div class="hv2-cal-dow">
+            <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+          </div>
+          <div class="hv2-cal-grid">
+            <div class="hv2-day muted">30</div><div class="hv2-day">1</div><div class="hv2-day has-dot">2</div><div class="hv2-day">3</div><div class="hv2-day">4</div><div class="hv2-day">5</div><div class="hv2-day">6</div>
+            <div class="hv2-day">7</div><div class="hv2-day">8</div><div class="hv2-day">9</div><div class="hv2-day today"><span>10</span></div><div class="hv2-day">11</div><div class="hv2-day has-dot">12</div><div class="hv2-day">13</div>
+            <div class="hv2-day">14</div><div class="hv2-day">15</div><div class="hv2-day">16</div><div class="hv2-day">17</div><div class="hv2-day has-dot">18</div><div class="hv2-day">19</div><div class="hv2-day">20</div>
+            <div class="hv2-day">21</div><div class="hv2-day has-dot">22</div><div class="hv2-day">23</div><div class="hv2-day">24</div><div class="hv2-day">25</div><div class="hv2-day">26</div><div class="hv2-day">27</div>
+            <div class="hv2-day">28</div><div class="hv2-day">29</div><div class="hv2-day">30</div><div class="hv2-day">31</div><div class="hv2-day muted">1</div><div class="hv2-day muted">2</div><div class="hv2-day muted">3</div>
+          </div>
+        </div>
+
+        <!-- 4. 直近の期日 -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>直近の期日</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('cases')">すべて見る ›</button>
+          </div>
+          <div class="hv2-row" onclick="handleTabClick('cases')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t">12/02 X側IP開示 口頭弁論</div>
+              <div class="hv2-row-s">#04 ダミー次郎</div>
+            </div>
+            <span class="hv2-pill">あと2日</span>
+          </div>
+          <div class="hv2-row" onclick="handleTabClick('cases')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t">12/10 示談金 30万円 振込予定</div>
+              <div class="hv2-row-s">#05 匿名レス88</div>
+            </div>
+            <span class="hv2-pill gray">あと10日</span>
+          </div>
+        </div>
+
+        <!-- 5. 回収・費用サマリー -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>回収・費用サマリー</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
+          </div>
+          <div class="hv2-money-row">
             <div>
-              <div class="l">終わったときの見込み</div>
-              <div class="v">+33.7<small>万円</small></div>
-              <div class="s">これから入金30万 − 支払6.3万</div>
+              <div class="hv2-money-sub">回収済 / 着手金回収率</div>
+              <div class="hv2-money-val">¥1,200,000</div>
+            </div>
+            <span class="hv2-money-pct">61% 達成</span>
+          </div>
+          <div class="hv2-bar-bg"><div class="hv2-bar-fill" style="width:61%"></div></div>
+        </div>
+
+        <!-- 6. 媒体別の案件バランス -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>媒体別の案件バランス</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
+          </div>
+          <div class="hv2-hbar"><span class="hv2-hbar-lbl">X (Twitter)</span><div class="hv2-hbar-track"><div class="hv2-bar-fill" style="width:72%"></div></div><span class="hv2-hbar-num">7件</span></div>
+          <div class="hv2-hbar"><span class="hv2-hbar-lbl">5ch / 掲示板</span><div class="hv2-hbar-track"><div class="hv2-bar-fill sub" style="width:38%"></div></div><span class="hv2-hbar-num">3件</span></div>
+          <div class="hv2-hbar"><span class="hv2-hbar-lbl">その他</span><div class="hv2-hbar-track"><div class="hv2-bar-fill done" style="width:16%"></div></div><span class="hv2-hbar-num">1件</span></div>
+        </div>
+
+        <!-- 6-B. 開示通った件数 ＆ 権利侵害の理由（2つ並び円グラフ） -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>開示実績・権利侵害の内訳</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
+          </div>
+          <div class="hv2-pie-grid">
+            <div class="hv2-pie-card" onclick="handleTabClick('analytics')" style="cursor:pointer;">
+              <div class="hv2-pie-title">開示が通った件数</div>
+              <div class="hv2-donut" style="background:conic-gradient(#C2432A 0% 64%, #D6CECA 64% 100%);">
+                <div class="hv2-donut-in"><b>7件</b><small>/ 11件</small></div>
+              </div>
+              <div class="hv2-legend">
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>開示成功</span><b>7件</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#D6CECA;"></i>審査・進行中</span><b>4件</b></div>
+              </div>
+            </div>
+            <div class="hv2-pie-card" onclick="handleTabClick('analytics')" style="cursor:pointer;">
+              <div class="hv2-pie-title">権利侵害の理由</div>
+              <div class="hv2-donut" style="background:conic-gradient(#C2432A 0% 55%, #3B3054 55% 80%, #A67C68 80% 92%, #9B8FB2 92% 100%);">
+                <div class="hv2-donut-in"><b>4分類</b><small>11件</small></div>
+              </div>
+              <div class="hv2-legend">
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>名誉毀損</span><b>55%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#3B3054;"></i>名誉感情</span><b>25%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#A67C68;"></i>侮辱</span><b>12%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#9B8FB2;"></i>プライバシー</span><b>8%</b></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 手続きの成果 ＆ ふりかえり（ホーム内） -->
-        <div class="sr-card">
-          <div class="sr-hd">
+        <!-- 7. 開示検討リスト -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>開示検討リスト</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('tasks')">詳細こちら ›</button>
+          </div>
+          <div class="hv2-row" onclick="handleTabClick('tasks')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>@target_acc（過去投稿を調査中）</div>
+              <div class="hv2-row-s">やっつけたい垢・他3件</div>
+            </div>
+            <span class="hv2-pill">調査中</span>
+          </div>
+          <div class="hv2-row" onclick="handleTabClick('tasks')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>「詐欺師」断定投稿</div>
+              <div class="hv2-row-s">開示できそう・弁護士相談予定</div>
+            </div>
+            <span class="hv2-pill gray">候補</span>
+          </div>
+        </div>
+
+        <!-- 8. 手続きの成果（折れ線グラフ） -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
             <b>手続きの成果</b>
-            <div class="sr-seg" data-analytics-seg="home">
-              <span data-d="7">7日</span>
-              <span data-d="30" class="on">30日</span>
-              <span data-d="90">90日</span>
+            <div class="hv2-seg">
+              <button type="button">7日</button>
+              <button type="button" class="on">30日</button>
+              <button type="button">90日</button>
             </div>
           </div>
-          <div class="sr-kpis" id="hm-kpis"></div>
-          <div class="sr-chart" id="hm-chart">
-            <svg id="hm-svg"></svg>
-            <div class="sr-tip" id="hm-tip"></div>
+          <div class="hv2-kpi-grid">
+            <div class="hv2-kpi">
+              <div class="hv2-kpi-lbl">着手率</div>
+              <div class="hv2-kpi-val">66<small>%</small></div>
+              <div class="hv2-kpi-diff">▼10.6pt</div>
+            </div>
+            <div class="hv2-kpi k2">
+              <div class="hv2-kpi-lbl">開示成功率</div>
+              <div class="hv2-kpi-val">60<small>%</small></div>
+              <div class="hv2-kpi-diff up">▲6.9pt</div>
+            </div>
+            <div class="hv2-kpi k3">
+              <div class="hv2-kpi-lbl">回収率</div>
+              <div class="hv2-kpi-val">59<small>%</small></div>
+              <div class="hv2-kpi-diff">▼29.0pt</div>
+            </div>
           </div>
-          <div class="sr-legend" id="hm-legend"></div>
-          <div class="sr-rev" id="hm-rev"></div>
-          <div class="sr-note">
-            着手率＝スクショを出した投稿のうち、弁護士が開示の準備に入った割合<br>
-            開示成功率＝開示請求の結果が出たうち、相手の情報が開示された割合<br>
-            回収率＝相手が判明したうち、示談金・賠償金を受け取れた割合<br>
-            （いずれも その日までの累計）
+          <div class="hv2-chart-box">
+            <svg viewBox="0 0 340 120" width="100%" height="120" style="display:block;">
+              <g stroke="#EDE8EC" stroke-width="1">
+                <line x1="34" y1="12" x2="332" y2="12"/><line x1="34" y1="36" x2="332" y2="36"/>
+                <line x1="34" y1="60" x2="332" y2="60"/><line x1="34" y1="84" x2="332" y2="84"/>
+                <line x1="34" y1="104" x2="332" y2="104"/>
+              </g>
+              <g fill="#9B8FB2" font-size="9" font-family="sans-serif">
+                <text x="0" y="15">100%</text><text x="4" y="39">75%</text>
+                <text x="4" y="63">50%</text><text x="4" y="87">25%</text><text x="10" y="107">0%</text>
+                <text x="34" y="117">10/21</text><text x="168" y="117">11/4</text><text x="304" y="117">11/19</text>
+              </g>
+              <!-- 開示成功率 -->
+              <polyline fill="none" stroke="#3B3054" stroke-width="2" points="36,38 95,44 155,44 215,43 275,45 326,48"/>
+              <circle cx="326" cy="48" r="3.5" fill="#3B3054"/>
+              <!-- 回収率 -->
+              <polyline fill="none" stroke="#A67C68" stroke-width="2" points="36,24 95,46 155,46 215,49 275,54 326,58"/>
+              <circle cx="326" cy="58" r="3.5" fill="#A67C68"/>
+              <!-- 着手率 -->
+              <polyline fill="none" stroke="#C2432A" stroke-width="2" points="36,56 95,53 155,51 215,52 275,54 326,56"/>
+              <circle cx="326" cy="56" r="3.5" fill="#C2432A"/>
+            </svg>
           </div>
         </div>
 
-        <!-- あなたのタスク（ホーム内） -->
-        <div class="sr-card">
-          <div class="sr-hd">
-            <b>あなたのタスク</b>
-            <span class="sr-badge" id="home-tbadge">0</span>
+        <!-- 9. 開示検討待ちアカウント -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>開示検討待ちアカウント</b>
+            <button type="button" class="hv2-add-pill" onclick="handleTabClick('tasks')">＋ 追加</button>
           </div>
-          <div id="home-tasks"></div>
+          <table class="hv2-table">
+            <thead>
+              <tr><th>アカウント</th><th>媒体</th><th>方針</th><th>状態</th></tr>
+            </thead>
+            <tbody>
+              <tr onclick="handleTabClick('tasks')"><td>@target_acc</td><td>X</td><td>過去投稿調査</td><td>調査中</td></tr>
+              <tr onclick="handleTabClick('tasks')"><td>@anti_sub99</td><td>X</td><td>今後注視</td><td>監視中</td></tr>
+              <tr onclick="handleTabClick('tasks')"><td>スレ>>502</td><td>5ch</td><td>証拠分類</td><td>相談待ち</td></tr>
+              <tr onclick="handleTabClick('tasks')"><td>匿名レス88</td><td>掲示板</td><td>アウト確認</td><td>保全済</td></tr>
+            </tbody>
+          </table>
         </div>
 
-        <!-- 別の投稿で再挑戦できるかも（ホーム内） -->
-        <div class="sr-card retry">
-          <div class="sr-hd">
-            <b>別の投稿で再挑戦できるかも</b>
-            <span class="sr-badge" style="background:#5A4E52">2</span>
-          </div>
-          <div class="sr-rl">開示が却下された案件でも、同じ相手の<b>別の投稿</b>なら開示が通ることがあります。</div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-why court">裁判所</span>
-            <div class="sr-tx">
-              <b>#12 とおりすがりC</b>
-              <small>却下理由：権利侵害が明らかとはいえない</small>
-              <small class="sr-alt">同じアカウントの別の投稿 <em>3件</em> を保存済み</small>
-            </div>
-            <span class="sr-chev">›</span>
-          </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-why pv">プロバイダ</span>
-            <div class="sr-tx">
-              <b>#08 匿名レス512</b>
-              <small>却下理由：通信記録の保存期間切れ</small>
-              <small class="sr-alt">同じ人の新しい投稿 <em>2件</em>（記録が残っている期間内）</small>
-            </div>
-            <span class="sr-chev">›</span>
-          </div>
-          <div class="sr-rbtn" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
-        </div>
-
-        <!-- 今後の予定 -->
-        <div class="sr-card">
-          <div class="sr-hd">
-            <b>今後の予定</b>
-            <a onclick="handleTabClick('cases')">すべて見る ›</a>
-          </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-d">11/26</span>
-            <div class="sr-tx">
-              <b>X側のIP開示 期日</b>
-              <small>#02 例のアカウント</small>
-            </div>
-          </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-d">11/30</span>
-            <div class="sr-tx">
-              <b>振込予定（30万円）</b>
-              <small>#05 山田 太郎</small>
-            </div>
-            <span class="sr-pill-tag">要確認</span>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -396,9 +545,9 @@
 
           <div class="review-tabs" id="review-tabs">
             <button type="button" class="review-tab active" data-rcat="all" onclick="switchReviewTab('all')">すべて</button>
-            <button type="button" class="review-tab" data-rcat="target" onclick="switchReviewTab('target')">🔥 やっつけたい垢</button>
-            <button type="button" class="review-tab" data-rcat="evidence" onclick="switchReviewTab('evidence')">📎 証拠に使えそう</button>
-            <button type="button" class="review-tab" data-rcat="disclosable" onclick="switchReviewTab('disclosable')">⚖️ 開示できそう</button>
+            <button type="button" class="review-tab" data-rcat="target" onclick="switchReviewTab('target')">やっつけたい垢</button>
+            <button type="button" class="review-tab" data-rcat="evidence" onclick="switchReviewTab('evidence')">証拠に使えそう</button>
+            <button type="button" class="review-tab" data-rcat="disclosable" onclick="switchReviewTab('disclosable')">開示できそう</button>
           </div>
 
           <form id="review-add-form" class="review-form" onsubmit="submitReviewItem(event)">
@@ -485,7 +634,7 @@
             <span>案件一覧</span>
           </button>
           <span class="subpage-title" id="detail-nav-title">投稿詳細</span>
-          <button type="button" class="nav-action-btn" onclick="showToast('共有リンクを生成しました')">共有</button>
+          <button type="button" class="nav-action-btn" onclick="openLawyerShareModal()">共有</button>
         </div>
         <div class="karte-tabs">
           <div class="karte-tab active" data-ktab="post" onclick="switchKarteTab('post')">投稿</div>
@@ -505,8 +654,14 @@
             ダ
           </div>
           <div style="flex:1; min-width:0;">
-            <div id="kd-name" style="font-size:16px; font-weight:800; color:var(--sys-label-primary); display:flex; align-items:center; gap:6px;">
-              ダミー次郎
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+              <div id="kd-name" style="font-size:16px; font-weight:800; color:var(--sys-label-primary); display:flex; align-items:center; gap:6px; min-width:0;">
+                ダミー次郎
+              </div>
+              <div id="kd-limit-badge" style="flex:none; display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; background:var(--color-accent-soft, rgba(194,67,42,0.10)); color:var(--color-accent, #C2432A); font-size:11px; font-weight:800; white-space:nowrap;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>開示リミット あと42日</span>
+              </div>
             </div>
             <div id="kd-handle" style="font-size:12px; color:var(--sys-label-secondary); margin-top:2px;">
               X: @dummy_jiro
@@ -1337,8 +1492,30 @@
                 <div class="k-row"><span class="k-lbl">担当法律事務所</span><span class="k-val">神田法律事務所（神田 敬一 弁護士）</span></div>
                 <div class="k-row"><span class="k-lbl">通知設定</span><span class="k-pill ok">期日・新着チャットON</span></div>
               </div>
-              <button type="button" id="btn-cloud-status" class="gs-btn primary" onclick="openAuthModal()" style="width:100%;">
+              <button type="button" class="gs-btn primary" onclick="openGoogleSetupModal()" style="width:100%; margin-bottom:8px;">
+                🚀 Googleログインでかんたん初期セットアップ
+              </button>
+              <button type="button" id="btn-cloud-status" class="gs-btn" onclick="openAuthModal()" style="width:100%;">
                 <span id="cloud-status-icon">☁️</span> <span id="cloud-status-text">クラウド連携・アカウント切替を開く</span>
+              </button>
+            </div></div></div>
+          </div>
+
+          <!-- 1-A2. 弁護士への共有・権限管理（複数事務所分離・ワンタップ解除対応） -->
+          <div class="more-acc" id="more-acc-lawyer-share">
+            <button type="button" class="more-acc-head" onclick="toggleMoreAcc(this)">
+              <span class="more-acc-ic">⚖️</span>
+              <span class="more-acc-title">弁護士への共有・権限管理</span>
+              <span class="more-acc-tag green" id="lawyer-share-count-badge">1名共有中</span>
+              <span class="more-acc-arrow">▼</span>
+            </button>
+            <div class="more-acc-body"><div class="more-acc-inner"><div class="more-acc-pad">
+              <div style="font-size:11.5px; color:#6F6478; margin-bottom:10px; line-height:1.5;">
+                弁護士側のアプリ課金は一切不要です。複数事務所に依頼する場合も「担当案件のみ」に分離でき、委任終了時はワンタップで共有解除できます（解除してもご自身のGoogleドライブ上のデータは残ります）。
+              </div>
+              <div id="lawyer-share-inline-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+              <button type="button" class="gs-btn primary" onclick="openLawyerShareModal()" style="width:100%;">
+                ＋ 弁護士を追加・共有設定を開く
               </button>
             </div></div></div>
           </div>
@@ -1991,6 +2168,240 @@
             </button>
           </div>
         </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Googleログイン → 自動セットアップ（フォルダ＆全6シートマスタ自動作成）モーダル -->
+<div id="google-setup-modal" class="modal-overlay" onclick="closeModalIfOutside(event, this)">
+  <div class="modal-sheet" style="max-height:88vh; overflow-y:auto;">
+    <div class="modal-drag-bar"></div>
+    <div class="modal-close-row">
+      <button class="modal-close-btn" onclick="closeGoogleSetupModal()" title="閉じる">✕</button>
+    </div>
+    <div style="padding:4px 18px 24px;">
+      <!-- Step 1: Googleログイン -->
+      <div id="gsetup-step-1">
+        <div style="font-size:19px; font-weight:800; color:var(--sys-label-primary); margin-bottom:6px;">
+          🚀 かんたん初期セットアップ
+        </div>
+        <div style="font-size:12.5px; color:var(--sys-label-secondary); line-height:1.55; margin-bottom:16px;">
+          Googleアカウントでログインするだけで、<strong>専用フォルダの作成</strong>から<strong>全6シートのマスタスプレッドシート構築</strong>まで自動で完了します。
+        </div>
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:12px; color:#334155; line-height:1.6;">
+          <div>✅ <b>アカウント作成 ＋ Google連携</b>を1回で完了</div>
+          <div>✅ <b>証拠保管用Googleドライブフォルダ</b>を自動作成</div>
+          <div>✅ <b>開示請求マスタ（全6シート・数式入り）</b>を自動生成</div>
+          <div style="margin-top:6px; font-size:11px; color:#64748B;">※データはすべてご自身のGoogleドライブ内に保存されます。</div>
+        </div>
+        <button type="button" onclick="startGoogleAutoSetup()" style="width:100%; padding:13px 16px; border:1px solid #CBD5E1; border-radius:12px; background:#FFFFFF; color:#0F172A; font-size:14.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 2px 8px rgba(15,23,42,0.06);">
+          <span style="display:inline-flex; width:20px; height:20px; border-radius:50%; background:#4285F4; color:#fff; align-items:center; justify-content:center; font-size:12px; font-weight:900;">G</span>
+          Googleでログインして自動作成する
+        </button>
+      </div>
+
+      <!-- Step 2: 自動セットアップ中 ＋ 待ち時間に答える初回QA -->
+      <div id="gsetup-step-2" style="display:none; padding:4px 0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <div style="font-size:14px; font-weight:800; color:#065F46;" id="gsetup-bg-status">⏳ 裏でフォルダ＆マスタを自動作成中…</div>
+          <div style="font-size:11px; font-weight:700; color:#10B981;" id="gsetup-bg-pct">20%</div>
+        </div>
+        <div style="width:100%; height:6px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-bottom:14px;">
+          <div id="gsetup-progress-bar" style="width:20%; height:100%; background:#10B981; transition:width 0.4s ease;"></div>
+        </div>
+
+        <div style="font-size:11.5px; color:#64748B; margin-bottom:12px;">
+          作成を待つあいだに、かんたんな質問にお答えください（あとからいつでも変更・スキップできます）。
+        </div>
+
+        <!-- Q0: ニックネーム -->
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0F172A; margin-bottom:4px;">Q0. あなたのニックネームは？</div>
+          <input type="text" id="qa-nickname" placeholder="例：Aさん、さくら" style="width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px; border:1px solid #CBD5E1; font-size:13px; background:#fff;">
+          <div style="font-size:10.5px; color:#64748B; margin-top:4px;">※あとからいつでも変更できます</div>
+        </div>
+
+        <!-- Q1: 弁護士への依頼状況 -->
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0F172A; margin-bottom:6px;">Q1. 弁護士への依頼状況は？</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="qa-chip" data-q="lawyer" data-val="hired_one" onclick="selectQaSingle(this, 'lawyer')">すでに依頼している（1事務所）</button>
+            <button type="button" class="qa-chip" data-q="lawyer" data-val="hired_multi" onclick="selectQaSingle(this, 'lawyer')">複数事務所に依頼している</button>
+            <button type="button" class="qa-chip" data-q="lawyer" data-val="planning" onclick="selectQaSingle(this, 'lawyer')">これから相談・契約する</button>
+            <button type="button" class="qa-chip" data-q="lawyer" data-val="evidence_first" onclick="selectQaSingle(this, 'lawyer')">まずは証拠集めから</button>
+          </div>
+          <!-- 依頼済みの場合：2種類の登録方法 -->
+          <div id="qa-lawyer-reg-box" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #CBD5E1;">
+            <div style="font-size:11.5px; font-weight:800; color:#1E293B; margin-bottom:6px;">担当弁護士の登録方法を選んでください</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <button type="button" id="btn-lreg-manual" onclick="switchLawyerRegMode('manual')" style="flex:1; padding:8px; border-radius:8px; border:1.5px solid #2563EB; background:#EFF6FF; color:#1D4ED8; font-size:11.5px; font-weight:700; cursor:pointer;">✍️ 手入力で登録</button>
+              <button type="button" id="btn-lreg-ss" onclick="switchLawyerRegMode('screenshot')" style="flex:1; padding:8px; border-radius:8px; border:1px solid #CBD5E1; background:#fff; color:#334155; font-size:11.5px; font-weight:700; cursor:pointer;">📸 事務所サイトをスクショ</button>
+            </div>
+            <div id="lreg-manual-area" style="display:flex; flex-direction:column; gap:6px;">
+              <input type="text" id="qa-lawyer-name" placeholder="弁護士名（例：神田 敬一 弁護士）" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid #CBD5E1; font-size:12px; background:#fff;">
+              <input type="text" id="qa-lawyer-firm" placeholder="法律事務所名・住所（例：神田法律事務所 / 東京都千代田区…）" style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid #CBD5E1; font-size:12px; background:#fff;">
+            </div>
+            <div id="lreg-ss-area" style="display:none;">
+              <div style="font-size:11px; color:#475569; margin-bottom:6px; line-height:1.45;">
+                弁護士事務所のWebサイト（住所・弁護士名が載っているページ）のスクショを選ぶと、自動で読み取ってマスタに登録します。
+              </div>
+              <label style="display:block; text-align:center; padding:10px; border:1.5px dashed #94A3B8; border-radius:8px; background:#fff; font-size:12px; font-weight:700; color:#2563EB; cursor:pointer;">
+                📸 事務所サイトのスクショを選択
+                <input type="file" accept="image/*" style="display:none;" onchange="handleLawyerScreenshotUpload(this)">
+              </label>
+              <div id="lreg-ss-preview" style="display:none; margin-top:6px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:8px 10px; font-size:11px; color:#166534;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2: 対象媒体 -->
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0F172A; margin-bottom:6px;">Q2. 対象の投稿はどの媒体ですか？（複数選択可）</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="qa-chip" data-q="media" data-val="X" onclick="toggleQaMulti(this)">X（旧Twitter）</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="5ch" onclick="toggleQaMulti(this)">5ちゃんねる</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="bakusai" onclick="toggleQaMulti(this)">爆サイ</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="sukikira" onclick="toggleQaMulti(this)">好き嫌い.com</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="ig" onclick="toggleQaMulti(this)">Instagram・Threads</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="gmap" onclick="toggleQaMulti(this)">Googleマップ</button>
+            <button type="button" class="qa-chip" data-q="media" data-val="other" onclick="toggleQaMulti(this)">その他</button>
+          </div>
+          <div style="font-size:10.5px; color:#64748B; margin-top:6px;">※あとからいつでも増やしたり減らしたりできます</div>
+        </div>
+
+        <!-- Q3: すでにあるデータ・LINEトーク -->
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0F172A; margin-bottom:6px;">Q3. すでにあるデータ・やり取りはありますか？（複数可）</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="qa-chip" data-q="data" data-val="line" onclick="toggleQaMulti(this); toggleLineImportBox(this)">弁護士とのLINEトーク履歴がある</button>
+            <button type="button" class="qa-chip" data-q="data" data-val="docs" onclick="toggleQaMulti(this)">スクショ・PDF書類がある</button>
+            <button type="button" class="qa-chip" data-q="data" data-val="sheet" onclick="toggleQaMulti(this)">弁護士とのスプシ／Excelがある</button>
+            <button type="button" class="qa-chip" data-q="data" data-val="none" onclick="toggleQaMulti(this)">まだない（これから集める）</button>
+          </div>
+          <div id="qa-line-import-box" style="display:none; margin-top:10px; padding:10px; background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px;">
+            <div style="font-size:11.5px; font-weight:800; color:#166534; margin-bottom:4px;">💬 LINEトーク履歴から自動登録（元データは即削除）</div>
+            <div style="font-size:11px; color:#166534; line-height:1.45; margin-bottom:6px;">
+              トーク履歴（.txt）を読み込むとURL・期日・金額などを自動抽出してマスタへ登録します。<strong>元のLINEトークデータはサーバーに保存せず即座に削除されます。</strong>
+            </div>
+            <label style="display:block; text-align:center; padding:8px; border:1.5px dashed #16A34A; border-radius:8px; background:#fff; font-size:11.5px; font-weight:700; color:#15803D; cursor:pointer;">
+              📄 LINEトーク履歴（.txt）を選択
+              <input type="file" accept=".txt,text/plain" style="display:none;" onchange="handleLineHistoryUpload(this)">
+            </label>
+            <div id="qa-line-import-result" style="display:none; margin-top:6px; font-size:11px; color:#166534; font-weight:700;"></div>
+          </div>
+        </div>
+
+        <!-- Q4: いま一番やりたいこと -->
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0F172A; margin-bottom:6px;">Q4. いま一番やりたいことは？（スキップ可）</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="qa-chip" data-q="goal" data-val="evidence" onclick="selectQaSingle(this, 'goal')">証拠（魚拓）を残す</button>
+            <button type="button" class="qa-chip" data-q="goal" data-val="progress" onclick="selectQaSingle(this, 'goal')">進捗を整理する</button>
+            <button type="button" class="qa-chip" data-q="goal" data-val="money" onclick="selectQaSingle(this, 'goal')">お金（着手金・示談金）を管理する</button>
+            <button type="button" class="qa-chip" data-q="goal" data-val="explore" onclick="selectQaSingle(this, 'goal')">まずは全体を見てみる</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="gs-btn" onclick="finishGoogleAutoSetup(true)" style="padding:11px 14px; font-size:12.5px;">スキップ</button>
+          <button type="button" class="gs-btn primary" onclick="finishGoogleAutoSetup(false)" style="flex:1; padding:11px; font-size:13.5px;">この内容でセットアップを完了する</button>
+        </div>
+      </div>
+
+      <!-- Step 3: 完了 -->
+      <div id="gsetup-step-3" style="display:none;">
+        <div style="text-align:center; margin-bottom:14px;">
+          <div style="font-size:36px; margin-bottom:4px;">🎉</div>
+          <div style="font-size:19px; font-weight:800; color:#065F46;">これでできました！</div>
+          <div style="font-size:12px; color:#64748B; margin-top:4px;">
+            ご自身のGoogleドライブに専用フォルダとマスタスプレッドシートを作成し、アプリと連携しました。
+          </div>
+        </div>
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:12px; color:#166534; display:flex; flex-direction:column; gap:6px;">
+          <div>👤 <b>ニックネーム</b>：<span id="gsetup-done-nick">未設定</span></div>
+          <div>📁 <b>作成フォルダ</b>：開示請求_証拠管理</div>
+          <div>📗 <b>作成マスタ</b>：開示請求管理マスター（全6シート）</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="gs-btn primary" onclick="closeGoogleSetupModal(); openTutorialModal();" style="width:100%; padding:12px; font-size:14px;">
+            📖 30秒チュートリアルを見る（おすすめ）
+          </button>
+          <button type="button" class="gs-btn" onclick="closeGoogleSetupModal(); openLawyerShareModal();" style="width:100%; padding:11px; font-size:13px;">
+            ⚖️ このまま弁護士に共有する
+          </button>
+          <button type="button" class="gs-btn" onclick="closeGoogleSetupModal()" style="width:100%; padding:10px; font-size:12.5px; color:#64748B;">
+            スキップしてアプリを使い始める
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 30秒チュートリアル モーダル -->
+<div id="tutorial-modal" class="modal-overlay" onclick="closeModalIfOutside(event, this)">
+  <div class="modal-sheet" style="max-height:85vh; overflow-y:auto;">
+    <div class="modal-drag-bar"></div>
+    <div class="modal-close-row">
+      <button class="modal-close-btn" onclick="closeTutorialModal()" title="閉じる">✕</button>
+    </div>
+    <div style="padding:4px 18px 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-size:11.5px; font-weight:800; color:#2563EB; background:#EFF6FF; padding:3px 10px; border-radius:999px;" id="tut-step-badge">ステップ 1 / 4</span>
+        <button type="button" onclick="closeTutorialModal()" style="border:none; background:transparent; font-size:12px; color:#64748B; cursor:pointer;">スキップ</button>
+      </div>
+      <div id="tut-icon" style="font-size:38px; text-align:center; margin:8px 0;">🧭</div>
+      <div id="tut-title" style="font-size:18px; font-weight:800; color:#0F172A; text-align:center; margin-bottom:8px;"></div>
+      <div id="tut-body" style="font-size:13px; color:#334155; line-height:1.65; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:14px; margin-bottom:16px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="tut-prev-btn" class="gs-btn" onclick="moveTutorialStep(-1)" style="padding:11px 16px;">戻る</button>
+        <button type="button" id="tut-next-btn" class="gs-btn primary" onclick="moveTutorialStep(1)" style="flex:1; padding:11px; font-size:14px;">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 弁護士への共有・権限管理＆共有解除モーダル -->
+<div id="lawyer-share-modal" class="modal-overlay" onclick="closeModalIfOutside(event, this)">
+  <div class="modal-sheet" style="max-height:88vh; overflow-y:auto;">
+    <div class="modal-drag-bar"></div>
+    <div class="modal-close-row">
+      <button class="modal-close-btn" onclick="closeLawyerShareModal()" title="閉じる">✕</button>
+    </div>
+    <div style="padding:4px 18px 24px;">
+      <div style="font-size:19px; font-weight:800; color:var(--sys-label-primary); margin-bottom:4px;">
+        ⚖️ 弁護士への共有・権限管理
+      </div>
+      <div style="font-size:12px; color:var(--sys-label-secondary); line-height:1.5; margin-bottom:14px;">
+        弁護士側のアプリ購入・課金は不要です。複数事務所に依頼する場合は「担当案件のみ」に分離でき、いつでも共有を解除できます。
+      </div>
+
+      <!-- 共有中の弁護士リスト -->
+      <div style="font-size:12.5px; font-weight:800; color:#1E293B; margin-bottom:8px;">登録済みの弁護士・共有ステータス</div>
+      <div id="lawyer-share-modal-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;"></div>
+
+      <!-- 新しい弁護士を追加 -->
+      <div style="border-top:1px solid rgba(0,0,0,0.08); padding-top:14px;">
+        <div style="font-size:13px; font-weight:800; color:#1E293B; margin-bottom:8px;">＋ 新しい弁護士・事務所を追加して共有</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="ls-input-name" placeholder="弁護士名（例：佐藤 花子 弁護士）" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid #CBD5E1; font-size:13px;">
+          <input type="text" id="ls-input-firm" placeholder="法律事務所名（例：さくら法律事務所）" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid #CBD5E1; font-size:13px;">
+          <input type="email" id="ls-input-email" placeholder="メールアドレス（例：sato@sakura-law.jp）" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid #CBD5E1; font-size:13px;">
+          <div style="display:flex; gap:8px;">
+            <select id="ls-input-scope" style="flex:1; padding:10px 10px; border-radius:10px; border:1px solid #CBD5E1; font-size:12.5px; background:#fff;">
+              <option value="assigned">共有範囲：担当案件のみ（推奨）</option>
+              <option value="all">共有範囲：全案件</option>
+            </select>
+            <select id="ls-input-role" style="flex:1; padding:10px 10px; border-radius:10px; border:1px solid #CBD5E1; font-size:12.5px; background:#fff;">
+              <option value="editor">権限：編集可</option>
+              <option value="viewer">権限：閲覧のみ</option>
+            </select>
+          </div>
+          <button type="button" class="gs-btn primary" onclick="addLawyerShare()" style="width:100%; padding:11px; font-size:13.5px; margin-top:2px;">
+            共有リンクを発行して追加
+          </button>
+        </div>
       </div>
     </div>
   </div>
