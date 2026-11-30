@@ -617,3 +617,63 @@
   color: var(--color-accent, #C2432A);
   padding-top: 8px;
 }
+
+
+/* ==========================================================================
+   落ち込む分析内：AI 改善アドバイス
+   ========================================================================== */
+.hv2-ai-box {
+  background: var(--color-bg-subtle, #FAF5F2);
+  border: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.28));
+  border-radius: var(--radius-md, 10px);
+  padding: 14px;
+}
+
+.hv2-ai-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hv2-ai-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--color-accent, #C2432A);
+}
+
+.hv2-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-primary, #3B3054);
+  background: #FFFFFF;
+  border: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.28));
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hv2-ai-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--color-text-primary, #3B3054);
+}
+
+.hv2-ai-meta {
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--color-text-tertiary, #9B8FB2);
+  text-align: right;
+}
