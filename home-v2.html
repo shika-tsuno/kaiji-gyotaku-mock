@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261125x">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261130">
+<link rel="stylesheet" href="css/home-v2.css?v=20261130b">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -128,6 +128,51 @@
             <span class="sr-chev">›</span>
           </div>
           <div class="sr-rbtn soft" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
+        </div>
+
+        <!-- 落ち込む分析（クリックで展開） -->
+        <div class="hv2-gloom-wrap" id="analytics-gloom-card">
+          <button type="button" class="hv2-gloom-toggle" onclick="(function(btn){var b=document.getElementById('gloom-body');var o=b.classList.toggle('open');btn.querySelector('.hv2-gloom-chev').textContent=o?'閉じる ▲':'見る ▼';})(this)">
+            <div class="hv2-gloom-toggle-l">
+              <div class="hv2-gloom-title">🌧️ 落ち込む分析</div>
+              <div class="hv2-gloom-sub">必要なデータですが、見ると気持ちが沈む場合があります。見たいときだけ開いてください</div>
+            </div>
+            <span class="hv2-gloom-chev">見る ▼</span>
+          </button>
+          <div class="hv2-gloom-body" id="gloom-body">
+            <!-- 開示通らなかった内訳 円グラフ -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">開示が通らなかった内訳（計 8件）</div>
+              <div class="hv2-gloom-pie-row">
+                <div class="hv2-donut" style="flex:none; background:conic-gradient(#5A4E52 0% 38%, #C2432A 38% 63%, #A67C68 63% 88%, #9B8FB2 88% 100%);">
+                  <div class="hv2-donut-in"><b>8件</b><small>未開示</small></div>
+                </div>
+                <div class="hv2-legend">
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#5A4E52;"></i>弁護士却下（受任見送り）</span><b>3件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>裁判所で却下</span><b>2件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#A67C68;"></i>プロバイダまで（ログ切れ等）</span><b>2件</b></div>
+                  <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#9B8FB2;"></i>IP開示まで（特定不可）</span><b>1件</b></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 今かかったお金 -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">これまでにかかったお金（累計）</div>
+              <div class="hv2-cost-row"><span>弁護士着手金（計）</span><b>¥1,980,000</b></div>
+              <div class="hv2-cost-row"><span>実費（印紙・郵券・仮処分担保等）</span><b>¥142,000</b></div>
+              <div class="hv2-cost-row"><span>回収済み金額（示談金等）</span><b>-¥1,200,000</b></div>
+              <div class="hv2-cost-row total"><span>現在の実質持ち出し額</span><b>¥922,000</b></div>
+            </div>
+
+            <!-- 時間・労力メモ -->
+            <div class="hv2-gloom-box">
+              <div class="hv2-gloom-box-title">却下・見送りの主な理由トップ3</div>
+              <div class="hv2-cost-row"><span>1. 権利侵害の明白性が弱い</span><b>4件</b></div>
+              <div class="hv2-cost-row"><span>2. 通信ログ保存期間の経過</span><b>2件</b></div>
+              <div class="hv2-cost-row"><span>3. 海外プロバイダ・VPN経由</span><b>2件</b></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -262,6 +307,38 @@
           <div class="hv2-hbar"><span class="hv2-hbar-lbl">X (Twitter)</span><div class="hv2-hbar-track"><div class="hv2-bar-fill" style="width:72%"></div></div><span class="hv2-hbar-num">7件</span></div>
           <div class="hv2-hbar"><span class="hv2-hbar-lbl">5ch / 掲示板</span><div class="hv2-hbar-track"><div class="hv2-bar-fill sub" style="width:38%"></div></div><span class="hv2-hbar-num">3件</span></div>
           <div class="hv2-hbar"><span class="hv2-hbar-lbl">その他</span><div class="hv2-hbar-track"><div class="hv2-bar-fill done" style="width:16%"></div></div><span class="hv2-hbar-num">1件</span></div>
+        </div>
+
+        <!-- 6-B. 開示通った件数 ＆ 権利侵害の理由（2つ並び円グラフ） -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>開示実績・権利侵害の内訳</b>
+            <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
+          </div>
+          <div class="hv2-pie-grid">
+            <div class="hv2-pie-card" onclick="handleTabClick('analytics')" style="cursor:pointer;">
+              <div class="hv2-pie-title">開示が通った件数</div>
+              <div class="hv2-donut" style="background:conic-gradient(#C2432A 0% 64%, #D6CECA 64% 100%);">
+                <div class="hv2-donut-in"><b>7件</b><small>/ 11件</small></div>
+              </div>
+              <div class="hv2-legend">
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>開示成功</span><b>7件</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#D6CECA;"></i>審査・進行中</span><b>4件</b></div>
+              </div>
+            </div>
+            <div class="hv2-pie-card" onclick="handleTabClick('analytics')" style="cursor:pointer;">
+              <div class="hv2-pie-title">権利侵害の理由</div>
+              <div class="hv2-donut" style="background:conic-gradient(#C2432A 0% 55%, #3B3054 55% 80%, #A67C68 80% 92%, #9B8FB2 92% 100%);">
+                <div class="hv2-donut-in"><b>4分類</b><small>11件</small></div>
+              </div>
+              <div class="hv2-legend">
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#C2432A;"></i>名誉毀損</span><b>55%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#3B3054;"></i>名誉感情</span><b>25%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#A67C68;"></i>侮辱</span><b>12%</b></div>
+                <div class="hv2-leg-row"><span class="hv2-leg-l"><i class="hv2-dot" style="background:#9B8FB2;"></i>プライバシー</span><b>8%</b></div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 7. 開示検討リスト -->
