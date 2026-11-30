@@ -1,0 +1,418 @@
+/* ==========================================================================
+   AKASHI 新ホーム画面（home-v2）専用スタイル（デザインガイドライン準拠）
+   ========================================================================== */
+#view-home.hv2-home .sr-body {
+  padding: 0 0 96px !important;
+  gap: 0 !important;
+  background: var(--color-bg-surface, #FFFFFF) !important;
+}
+
+.hv2-sec {
+  background: var(--color-bg-surface, #FFFFFF);
+  padding: 16px var(--hdr-side-inset, 16px);
+  border-bottom: 8px solid var(--color-bg-base, #F4F2F1);
+}
+
+.hv2-sec:last-child {
+  border-bottom: none;
+}
+
+.hv2-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.hv2-hd b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+}
+
+.hv2-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent, #C2432A);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* 1. クイック操作（4大ボタン） */
+.hv2-quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.hv2-qbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 11px 6px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.22));
+  background: var(--color-bg-subtle, #FAF5F2);
+  color: var(--color-text-primary, #3B3054);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hv2-qbtn i {
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.hv2-qbtn.primary {
+  background: var(--color-accent, #C2432A);
+  border-color: var(--color-accent, #C2432A);
+  color: #FFFFFF;
+}
+
+/* 2. ボール持ちコート（既存 .sr-court をフラットに収める） */
+.hv2-sec .sr-court {
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 3. 2週間スケジュールカレンダー＋進捗バナー */
+.hv2-cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-text-tertiary, #9B8FB2);
+  margin-bottom: 6px;
+}
+
+.hv2-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 4px;
+  margin-bottom: 14px;
+}
+
+.hv2-day {
+  height: 36px;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary, #3B3054);
+  background: var(--color-bg-base, #F4F2F1);
+  position: relative;
+}
+
+.hv2-day.has-event {
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.12));
+  color: var(--color-accent, #C2432A);
+}
+
+.hv2-day.today {
+  background: var(--color-accent, #C2432A);
+  color: #FFFFFF;
+}
+
+.hv2-day.has-dot::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  position: absolute;
+  bottom: 4px;
+}
+
+.hv2-prog-banner {
+  background: var(--color-bg-subtle, #FAF5F2);
+  border: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.22));
+  border-radius: var(--radius-lg, 16px);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hv2-prog-txt b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+}
+
+.hv2-prog-txt span {
+  font-size: 11.5px;
+  color: var(--color-text-secondary, #7E7296);
+  font-weight: 600;
+}
+
+.hv2-arc-wrap {
+  position: relative;
+  width: 72px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.hv2-arc-val {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--color-accent, #C2432A);
+}
+
+/* 4・7. リスト行（直近の期日・開示検討リスト） */
+.hv2-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.18));
+  cursor: pointer;
+}
+
+.hv2-row:first-of-type {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.hv2-row-l {
+  min-width: 0;
+  flex: 1;
+}
+
+.hv2-row-t {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary, #3B3054);
+}
+
+.hv2-row-s {
+  font-size: 11px;
+  color: var(--color-text-secondary, #7E7296);
+  margin-top: 2px;
+}
+
+.hv2-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.10));
+  color: var(--color-accent, #C2432A);
+  flex: none;
+}
+
+.hv2-pill.gray {
+  background: var(--color-bg-base, #F4F2F1);
+  color: var(--color-status-done, #5A4E52);
+}
+
+/* 5. 回収・費用サマリー */
+.hv2-money-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.hv2-money-sub {
+  font-size: 11px;
+  color: var(--color-text-secondary, #7E7296);
+  margin-bottom: 2px;
+}
+
+.hv2-money-val {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--color-text-primary, #3B3054);
+  line-height: 1.1;
+}
+
+.hv2-money-pct {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--color-accent, #C2432A);
+}
+
+.hv2-bar-bg {
+  height: 8px;
+  background: var(--color-bg-base, #F4F2F1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hv2-bar-fill {
+  height: 100%;
+  background: var(--color-accent, #C2432A);
+  border-radius: 999px;
+}
+
+.hv2-bar-fill.sub {
+  background: var(--color-text-secondary, #7E7296);
+}
+
+.hv2-bar-fill.done {
+  background: var(--color-status-done, #5A4E52);
+}
+
+/* 6. 媒体別の案件バランス */
+.hv2-hbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+}
+
+.hv2-hbar:last-child {
+  margin-bottom: 0;
+}
+
+.hv2-hbar-lbl {
+  width: 78px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+  flex: none;
+}
+
+.hv2-hbar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--color-bg-base, #F4F2F1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hv2-hbar-num {
+  width: 32px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+}
+
+/* 8. 手続きの成果（3指標＋折れ線グラフ） */
+.hv2-seg {
+  display: inline-flex;
+  background: var(--color-bg-base, #F4F2F1);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.hv2-seg button {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+  cursor: pointer;
+}
+
+.hv2-seg button.on {
+  background: #FFFFFF;
+  color: var(--color-accent, #C2432A);
+}
+
+.hv2-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.hv2-kpi {
+  border-left: 3px solid var(--color-accent, #C2432A);
+  padding-left: 8px;
+}
+
+.hv2-kpi.k2 { border-left-color: var(--color-text-primary, #3B3054); }
+.hv2-kpi.k3 { border-left-color: var(--palette-accent-sub, #A67C68); }
+
+.hv2-kpi-lbl {
+  font-size: 10.5px;
+  color: var(--color-text-secondary, #7E7296);
+  font-weight: 700;
+}
+
+.hv2-kpi-val {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--color-text-primary, #3B3054);
+  line-height: 1.2;
+}
+
+.hv2-kpi-val small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hv2-kpi-diff {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-accent, #C2432A);
+}
+
+.hv2-kpi-diff.up {
+  color: var(--color-status-done, #5A4E52);
+}
+
+.hv2-chart-box {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* 9. 開示検討待ちアカウント（表形式） */
+.hv2-add-pill {
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--color-text-primary, #3B3054);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.hv2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.hv2-table th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--color-text-tertiary, #9B8FB2);
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.28));
+}
+
+.hv2-table td {
+  padding: 9px 4px;
+  color: var(--color-text-primary, #3B3054);
+  border-bottom: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.16));
+  font-weight: 600;
+}
+
+.hv2-table tr:last-child td {
+  border-bottom: none;
+}
