@@ -134,6 +134,21 @@
           <div class="sr-rbtn soft" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
         </div>
 
+        <!-- 媒体別の依頼〜開示までにかかる平均スケジュール感 -->
+        <div class="sr-card" id="analytics-media-schedule-card">
+          <div class="sr-hd">
+            <b>媒体別の平均スケジュール感</b>
+            <span class="sr-hd-sub">依頼〜開示まで</span>
+          </div>
+          <p class="hv2-studio-sub" style="margin-bottom:10px;">媒体ごとの依頼から発信者特定までの目安です。タップすると工程ごとの詳しい日数とコツが見られます。</p>
+          <div class="an-sched-legend">
+            <span><i class="prep"></i>準備・申立て</span>
+            <span><i class="site"></i>サイト側IP開示</span>
+            <span><i class="pv"></i>プロバイダ開示</span>
+          </div>
+          <div id="analytics-media-schedule-list" class="an-sched-list"></div>
+        </div>
+
         <!-- 未開示案件のAI分析 ＆ 外部AI壁打ちプロンプト生成 -->
         <div class="sr-card" id="analytics-ai-studio">
           <div class="sr-hd">
@@ -2574,6 +2589,17 @@
 
 <!-- タスク読み込み用ファイル選択（非表示） -->
 <input type="file" id="task-scan-file-input" accept="image/*,.pdf" style="display:none;">
+
+<!-- 媒体別スケジュール感 詳細ポップアップ -->
+<div id="media-schedule-modal" class="modal-overlay" onclick="closeModalIfOutside(event, this)">
+  <div class="modal-sheet" onclick="event.stopPropagation()" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="media-sched-modal-title">媒体別スケジュール詳細</div>
+      <button type="button" class="modal-close" onclick="closeMediaScheduleModal()" aria-label="閉じる">✕</button>
+    </div>
+    <div id="media-sched-modal-body" class="an-sched-modal-body"></div>
+  </div>
+</div>
 
 <!-- 添付画像 原寸拡大ライトボックス -->
 <div id="media-lightbox-modal" class="media-lightbox" onclick="closeMediaLightbox()">
