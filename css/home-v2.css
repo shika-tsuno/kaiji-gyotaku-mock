@@ -1880,3 +1880,39 @@
   background: var(--color-border-subtle, rgba(155, 143, 178, 0.18));
   margin: 14px 0 12px;
 }
+
+
+/* ==========================================================================
+   タスクページ：選択日の予定 ＆ 今月の期日 テーブル列幅を完全統一
+   ========================================================================== */
+#cal-day-events table,
+#cal-month-events table {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+}
+
+#cal-day-events table th:nth-child(1),
+#cal-day-events table td:nth-child(1),
+#cal-month-events table th:nth-child(1),
+#cal-month-events table td:nth-child(1) {
+  width: 66px !important;
+  white-space: nowrap;
+}
+
+#cal-day-events table th:nth-child(3),
+#cal-day-events table td:nth-child(3),
+#cal-month-events table th:nth-child(3),
+#cal-month-events table td:nth-child(3) {
+  width: 44px !important;
+  white-space: nowrap;
+}
+
+#cal-day-events table th:nth-child(4),
+#cal-day-events table td:nth-child(4),
+#cal-month-events table th:nth-child(4),
+#cal-month-events table td:nth-child(4) {
+  width: 72px !important;
+  white-space: nowrap;
+  text-align: right;
+}
