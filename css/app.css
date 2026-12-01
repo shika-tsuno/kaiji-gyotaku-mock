@@ -4038,6 +4038,21 @@ html, body {
   font-weight: 800;
   border-bottom-color: #C2432A;
 }
+/* 全メインページ共通：タイトル直下のスティッキーヘッダータブ */
+.page-subtabs-bar {
+  position: sticky;
+  top: calc(var(--hdr-title-height) + env(safe-area-inset-top));
+  z-index: 58;
+  border-bottom: 1px solid rgba(70, 50, 60, 0.12);
+  padding: 0 6px;
+}
+.page-subtabs-bar .c33-tab {
+  padding: 0 10px;
+}
+/* ヘッダータブを持つページのタイトル下線を軽くして一体感を出す */
+.has-subtabs > .main-page-header {
+  border-bottom-color: rgba(70, 50, 60, 0.06);
+}
 
 /* ===== 案件一覧（第33版） ===== */
 .c33-top {

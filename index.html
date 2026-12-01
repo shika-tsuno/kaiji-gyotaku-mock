@@ -11,7 +11,7 @@
 <title>開示請求 進捗管理アプリ</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/app.css?v=20261201r">
+<link rel="stylesheet" href="css/app.css?v=20261201s">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
 <link rel="stylesheet" href="css/home-v2.css?v=20261201q">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,12 +70,19 @@
     </div>
 
     <!-- 2. 分析・効果測定ビュー（添付2枚目） -->
-    <div id="view-analytics" class="view-page sr-view">
+    <div id="view-analytics" class="view-page sr-view has-subtabs">
       <div class="main-page-header"><h1>分析・効果測定</h1></div>
+      <div class="c33-tabs-bar page-subtabs-bar" data-subtabs-view="view-analytics">
+        <button type="button" class="c33-tab on" data-target="an-results-card" onclick="jumpPageSubtab(this,'view-analytics','an-results-card')">成果</button>
+        <button type="button" class="c33-tab" data-target="an-retry-card" onclick="jumpPageSubtab(this,'view-analytics','an-retry-card')">再挑戦</button>
+        <button type="button" class="c33-tab" data-target="analytics-media-schedule-card" onclick="jumpPageSubtab(this,'view-analytics','analytics-media-schedule-card')">スケジュール</button>
+        <button type="button" class="c33-tab" data-target="analytics-ai-studio" onclick="jumpPageSubtab(this,'view-analytics','analytics-ai-studio')">AI分析</button>
+        <button type="button" class="c33-tab" data-target="analytics-gloom-card" onclick="jumpPageSubtab(this,'view-analytics','analytics-gloom-card')">落ち込む分析</button>
+      </div>
       <div class="sr-body">
 
         <!-- 手続きの成果カード -->
-        <div class="sr-card">
+        <div class="sr-card" id="an-results-card">
           <div class="sr-hd">
             <b>手続きの成果</b>
             <div class="sr-seg" data-analytics-seg="analytics">
@@ -100,7 +107,7 @@
         </div>
 
         <!-- 別の投稿で再挑戦できるかもカード -->
-        <div class="sr-card retry">
+        <div class="sr-card retry" id="an-retry-card">
           <div class="sr-hd">
             <b>別の投稿で再挑戦できるかも</b>
             <span class="sr-badge" style="background:#5A4E52">2</span>
@@ -264,8 +271,15 @@
     </div>
 
     <!-- 3. ホームビュー（添付1枚目・初期表示） -->
-    <div id="view-home" class="view-page sr-view active hv2-home">
+    <div id="view-home" class="view-page sr-view active hv2-home has-subtabs">
       <div class="main-page-header"><img src="akashi-logo.png" alt="AKASHI" class="home-brand-logo"></div>
+      <div class="c33-tabs-bar page-subtabs-bar" data-subtabs-view="view-home">
+        <button type="button" class="c33-tab on" data-target="home-ballcard" onclick="jumpPageSubtab(this,'view-home','home-ballcard')">トップ</button>
+        <button type="button" class="c33-tab" data-target="home-calendar-sec" onclick="jumpPageSubtab(this,'view-home','home-calendar-sec')">カレンダー</button>
+        <button type="button" class="c33-tab" data-target="home-media-sec" onclick="jumpPageSubtab(this,'view-home','home-media-sec')">開示件数</button>
+        <button type="button" class="c33-tab" data-target="home-review-sec" onclick="jumpPageSubtab(this,'view-home','home-review-sec')">検討・再挑戦</button>
+        <button type="button" class="c33-tab" data-target="home-results-sec" onclick="jumpPageSubtab(this,'view-home','home-results-sec')">成果</button>
+      </div>
       <div class="sr-body">
 
         <!-- 1. クイック操作 -->
@@ -361,8 +375,8 @@
           <div class="hv2-bar-bg"><div class="hv2-bar-fill" style="width:61%"></div></div>
         </div>
 
-        <!-- 6. 媒体別開示件数（依頼・開示成功・回収の群の棒グラフ） -->
-        <div class="hv2-sec">
+        <!-- 6. 媒体別開示件数（媒体ごとの横内訳バー＋数値） -->
+        <div class="hv2-sec" id="home-media-sec">
           <div class="hv2-hd">
             <b>媒体別開示件数</b>
             <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
@@ -409,7 +423,7 @@
         </div>
 
         <!-- 7. 開示検討リスト -->
-        <div class="hv2-sec">
+        <div class="hv2-sec" id="home-review-sec">
           <div class="hv2-hd">
             <b>開示検討リスト</b>
             <button type="button" class="hv2-link" onclick="openCasesByStatus('開示検討中')">詳細 ›</button>
@@ -453,7 +467,7 @@
         </div>
 
         <!-- 8. 手続きの成果（折れ線グラフ） -->
-        <div class="hv2-sec">
+        <div class="hv2-sec" id="home-results-sec">
           <div class="hv2-hd">
             <b>手続きの成果</b>
             <div class="hv2-seg">
@@ -527,8 +541,14 @@
     </div>
 
     <!-- 4. タスクビュー（添付3枚目） -->
-    <div id="view-tasks" class="view-page sr-view sr-task-mode">
+    <div id="view-tasks" class="view-page sr-view sr-task-mode has-subtabs">
       <div class="main-page-header"><h1>タスク</h1></div>
+      <div class="c33-tabs-bar page-subtabs-bar" data-subtabs-view="view-tasks">
+        <button type="button" class="c33-tab on" data-target="task-card-sec" onclick="jumpPageSubtab(this,'view-tasks','task-card-sec')">タスク</button>
+        <button type="button" class="c33-tab" data-target="task-calendar-section" onclick="jumpPageSubtab(this,'view-tasks','task-calendar-section')">カレンダー</button>
+        <button type="button" class="c33-tab" data-target="task-review-card" onclick="jumpPageSubtab(this,'view-tasks','task-review-card')">開示検討リスト</button>
+        <button type="button" class="c33-tab" data-target="task-ballcard" onclick="jumpPageSubtab(this,'view-tasks','task-ballcard')">ボール持ち</button>
+      </div>
       <div class="sr-body">
 
         <!-- いま ボールを持っているのは？ -->
@@ -559,7 +579,7 @@
         </div>
 
         <!-- あなたのタスク（シンプル1枚カード型） -->
-        <div class="task-card-tray">
+        <div class="task-card-tray" id="task-card-sec">
           <div class="task-card">
             <div class="task-card-top">
               <div class="task-card-title-wrap">
@@ -1465,14 +1485,19 @@
     </div>
 
     <!-- 5. その他ビュー（1行アコーディオンで下にギュンと開く設計・フッター2重解消） -->
-    <div id="view-qa" class="view-page sr-view">
+    <div id="view-qa" class="view-page sr-view has-subtabs">
       <div class="main-page-header"><h1>その他</h1></div>
+      <div class="c33-tabs-bar page-subtabs-bar" data-subtabs-view="view-qa">
+        <button type="button" class="c33-tab on" data-target="more-sec-account" onclick="jumpPageSubtab(this,'view-qa','more-sec-account')">アカウント・連携</button>
+        <button type="button" class="c33-tab" data-target="more-sec-settings" onclick="jumpPageSubtab(this,'view-qa','more-sec-settings')">アプリ設定</button>
+        <button type="button" class="c33-tab" data-target="more-sec-qa" onclick="jumpPageSubtab(this,'view-qa','more-sec-qa')">Q&amp;A・ガイド</button>
+      </div>
       <div class="sr-body" style="padding: 12px 16px 32px;">
 
         <div class="more-acc-list">
 
           <!-- 1. アカウント設定 -->
-          <div class="more-acc">
+          <div class="more-acc" id="more-sec-account">
             <button type="button" class="more-acc-head" onclick="toggleMoreAcc(this)">
               <span class="more-acc-ic"><svg class="ui-ico sm solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
               <span class="more-acc-title">アカウント設定・クラウド連携</span>
@@ -1521,7 +1546,7 @@
           </div>
 
           <!-- 1-B. タスク表示設定（完了後の自動非表示） -->
-          <div class="more-acc">
+          <div class="more-acc" id="more-sec-settings">
             <button type="button" class="more-acc-head" onclick="toggleMoreAcc(this)">
               <span class="more-acc-ic"><svg class="ui-ico sm solo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
               <span class="more-acc-title">タスク完了後の自動非表示</span>
@@ -1694,7 +1719,7 @@
             </div></div></div>
           </div>
 
-          <div class="more-sec-label"><svg class="ui-ico sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>よくある質問・Q&A</div>
+          <div class="more-sec-label" id="more-sec-qa"><svg class="ui-ico sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>よくある質問・Q&A</div>
 
           <!-- 4. Q&A 1 -->
           <div class="more-acc">
@@ -2562,7 +2587,7 @@
 
 <script src="js/akashi-engine.js?v=20261201p"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201q"></script>
+<script src="js/app.js?v=20261201s"></script>
 
 </body>
 </html>

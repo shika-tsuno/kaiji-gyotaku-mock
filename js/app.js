@@ -4261,3 +4261,61 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAnalyticsMediaSchedule();
   }
 })();
+
+// --- 全メインページ共通：ヘッダータブ（ジャンプ＆スクロール連動） ---
+(function initPageSubtabs() {
+  window.jumpPageSubtab = function (btn, viewId, targetId) {
+    const bar = btn ? btn.closest(".page-subtabs-bar") : null;
+    if (bar) {
+      bar.querySelectorAll(".c33-tab").forEach((t) => t.classList.toggle("on", t === btn));
+      btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    const view = document.getElementById(viewId);
+    const target = document.getElementById(targetId);
+    if (!view || !target) return;
+    const hdr = view.querySelector(".main-page-header");
+    const sub = view.querySelector(".page-subtabs-bar");
+    const offset = (hdr ? hdr.offsetHeight : 48) + (sub ? sub.offsetHeight : 40) + 6;
+    const top = target.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - offset;
+    view.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
+  function bindScrollSync() {
+    document.querySelectorAll(".page-subtabs-bar[data-subtabs-view]").forEach((bar) => {
+      const viewId = bar.getAttribute("data-subtabs-view");
+      const view = document.getElementById(viewId);
+      if (!view) return;
+      const tabs = Array.from(bar.querySelectorAll(".c33-tab[data-target]"));
+      let rafId = 0;
+      view.addEventListener("scroll", () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          const hdr = view.querySelector(".main-page-header");
+          const offset = (hdr ? hdr.offsetHeight : 48) + bar.offsetHeight + 24;
+          const vTop = view.getBoundingClientRect().top;
+          let activeBtn = tabs[0];
+          let bestTop = -Infinity;
+          for (const t of tabs) {
+            const sec = document.getElementById(t.getAttribute("data-target"));
+            if (!sec) continue;
+            const relTop = sec.getBoundingClientRect().top - vTop;
+            if (relTop <= offset && relTop > bestTop) {
+              bestTop = relTop;
+              activeBtn = t;
+            }
+          }
+          if (activeBtn) {
+            tabs.forEach((t) => t.classList.toggle("on", t === activeBtn));
+          }
+        });
+      }, { passive: true });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindScrollSync);
+  } else {
+    bindScrollSync();
+  }
+})();
