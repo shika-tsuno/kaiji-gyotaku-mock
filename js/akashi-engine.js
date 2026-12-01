@@ -900,20 +900,47 @@
   };
 
   const LIMIT_BADGE_STYLES = {
-    urgent: { bg: "rgba(194,67,42,0.12)", color: "#C2432A" },
-    expired: { bg: "rgba(194,67,42,0.14)", color: "#B8341B" },
-    warning: { bg: "rgba(198,125,22,0.13)", color: "#9A5B06" },
-    login_fallback: { bg: "rgba(198,125,22,0.13)", color: "#9A5B06" },
-    normal: { bg: "rgba(45,106,79,0.10)", color: "#2D6A4F" },
-    preserved: { bg: "rgba(36,112,79,0.12)", color: "#24704F" },
-    cleared: { bg: "rgba(36,112,79,0.12)", color: "#24704F" },
-    stopped: { bg: "rgba(90,78,82,0.10)", color: "#5A4E52" },
-    untraceable: { bg: "rgba(90,78,82,0.10)", color: "#5A4E52" },
-    unknown: { bg: "rgba(90,78,82,0.10)", color: "#5A4E52" },
+    urgent: { bg: "rgba(194,67,42,0.10)", border: "rgba(194,67,42,0.34)", color: "#C2432A" },
+    expired: { bg: "rgba(194,67,42,0.13)", border: "rgba(184,52,27,0.38)", color: "#B8341B" },
+    warning: { bg: "rgba(198,125,22,0.11)", border: "rgba(154,91,6,0.30)", color: "#9A5B06" },
+    login_fallback: { bg: "rgba(198,125,22,0.11)", border: "rgba(154,91,6,0.30)", color: "#9A5B06" },
+    normal: { bg: "rgba(45,106,79,0.09)", border: "rgba(45,106,79,0.28)", color: "#2D6A4F" },
+    preserved: { bg: "rgba(36,112,79,0.10)", border: "rgba(36,112,79,0.30)", color: "#24704F" },
+    cleared: { bg: "rgba(36,112,79,0.10)", border: "rgba(36,112,79,0.30)", color: "#24704F" },
+    stopped: { bg: "rgba(90,78,82,0.08)", border: "rgba(90,78,82,0.24)", color: "#5A4E52" },
+    untraceable: { bg: "rgba(90,78,82,0.08)", border: "rgba(90,78,82,0.24)", color: "#5A4E52" },
+    unknown: { bg: "rgba(90,78,82,0.08)", border: "rgba(90,78,82,0.24)", color: "#5A4E52" },
   };
 
+  function formatLimitBoxParts(res) {
+    if (!res) return { k: "開示リミット", v: "未設定" };
+    switch (res.mode) {
+      case "urgent":
+      case "warning":
+      case "normal":
+        return {
+          k: "開示リミット",
+          v: typeof res.daysLeft === "number" ? `あと${Math.max(0, res.daysLeft)}日` : res.label,
+        };
+      case "expired":
+        return { k: "開示リミット", v: "期限超過" };
+      case "login_fallback":
+        return { k: "X ログイン型", v: "90日経過" };
+      case "preserved":
+        return { k: "ログ保存", v: "保全済" };
+      case "cleared":
+        return { k: "開示手続", v: res.phase === "resolved" ? "解決済" : "特定済" };
+      case "stopped":
+        return { k: "開示手続", v: "手続停止" };
+      case "untraceable":
+        return { k: "回線判定", v: "特定困難" };
+      default:
+        return { k: "開示リミット", v: "未設定" };
+    }
+  }
+
   /**
-   * ブラウザDOMへ自動計算結果を反映（色分け＋タップ時の計算根拠表示）
+   * ブラウザDOMへ自動計算結果を反映（角丸四角タイル・色分け＋タップ時の計算根拠表示）
    * @param {string|Date|Object} postDateOrCase
    * @param {string|Object} [statusTextOrOpts]
    * @param {Object} [options]
@@ -923,11 +950,20 @@
     const badge = document.getElementById("kd-limit-badge");
     if (!badge) return null;
     const res = calcDisclosureLimit(postDateOrCase, statusTextOrOpts, options);
-    const span = badge.querySelector("span");
-    if (span) span.textContent = res.label;
+    const parts = formatLimitBoxParts(res);
+    const kEl = badge.querySelector(".kd-limit-k");
+    const vEl = badge.querySelector(".kd-limit-v");
+    if (kEl && vEl) {
+      kEl.textContent = parts.k;
+      vEl.textContent = parts.v;
+    } else {
+      const span = badge.querySelector("span");
+      if (span) span.textContent = res.label;
+    }
 
     const st = LIMIT_BADGE_STYLES[res.mode] || LIMIT_BADGE_STYLES.unknown;
     badge.style.background = st.bg;
+    badge.style.borderColor = st.border;
     badge.style.color = st.color;
     badge.style.cursor = "pointer";
     badge.dataset.limitMode = res.mode;

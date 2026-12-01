@@ -262,6 +262,46 @@
   color: var(--color-status-done, #5A4E52);
 }
 
+/* 直近の期日：日付タイル */
+.hv2-due-row {
+  gap: 12px;
+}
+.hv2-date-box {
+  width: 48px;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--color-bg-subtle, #FAF5F2);
+  border: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.28));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 1.05;
+  color: var(--color-text-primary, #3B3054);
+}
+.hv2-date-box.urgent {
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.10));
+  border-color: rgba(194, 67, 42, 0.30);
+  color: var(--color-accent, #C2432A);
+}
+.hv2-date-m {
+  font-size: 9px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+.hv2-date-d {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-top: 1px;
+}
+.hv2-date-w {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
 /* 5. 回収・費用サマリー */
 .hv2-money-row {
   display: flex;

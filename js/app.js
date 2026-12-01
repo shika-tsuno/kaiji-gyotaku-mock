@@ -1429,20 +1429,23 @@ function initBallsAndTasks() {
       <ellipse cx="55.5" cy="48" rx="3.8" ry="2.1" fill="#F29B8B" opacity="0.48"/>
     </g>`;
 
-  // ボールが実際に放物線を描いて行き来する受け渡しモーション
+  // 指でタップ＆ドラッグしてボールを渡せることを示すガイド（ボールは勝手に動かさない）
   const makeArcHtml = () => `<div class="sr-arc-stage">
-      <svg class="sr-arc-svg" viewBox="0 0 116 52" overflow="visible" aria-hidden="true">
-        <path d="M6 44 Q58 -20 110 44" fill="none" stroke="#D5C8CF" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
-        <path d="M104 38 L110 44 L102 45" fill="none" stroke="#D5C8CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
-        <path d="M12 38 L6 44 L14 45" fill="none" stroke="#D5C8CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+      <svg class="sr-arc-svg" viewBox="0 0 116 44" overflow="visible" aria-hidden="true">
+        <path d="M8 38 Q58 -6 108 38" fill="none" stroke="#C9BCC4" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <path d="M101 32 L108 38 L99 40" fill="none" stroke="#C9BCC4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <div class="sr-arc-ball-x" aria-hidden="true">
-        <div class="sr-arc-ball-y">
-          <span class="sr-ball sr-arc-ball"></span>
-        </div>
-      </div>
     </div>
-    <div class="sr-arc-lbl">ボール＝<br>次に動く人</div>`;
+    <div class="sr-drag-hint">
+      <svg class="sr-hand-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/>
+        <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
+        <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>
+        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+      </svg>
+      <span>指でドラッグして渡す</span>
+    </div>
+    <div class="sr-arc-lbl">ボール＝次に動く人</div>`;
 
   const courts = [
     { prefix: 'hm', court: document.getElementById('home-court'), blist: document.getElementById('home-blist'), softPass: false },
@@ -1451,7 +1454,7 @@ function initBallsAndTasks() {
 
   let sel = 'me';
 
-  // ひよこ（依頼者）＆鶏（弁護士）SVGとボール受け渡しモーションを描画
+  // ひよこ（依頼者）＆鶏（弁護士）SVGと指ドラッグガイドを描画
   courts.forEach(({ prefix, court }) => {
     const meFig = court.querySelector('.sr-side.me .sr-fig');
     const lawFig = court.querySelector('.sr-side.law .sr-fig');
@@ -1465,9 +1468,10 @@ function initBallsAndTasks() {
       s.onclick = () => { sel = s.dataset.s; renderAll(); };
     });
 
-    // ドラッグ＆ドロップ
+    // 指でタップ＆ドラッグ＆ドロップしてボールを渡す
     court.querySelector('.sr-side.me .sr-pile').addEventListener('pointerdown', e => {
-      if (!e.target.classList.contains('sr-ball')) return;
+      const ballEl = e.target.closest('.sr-ball');
+      if (!ballEl) return;
       e.preventDefault();
       e.stopPropagation();
       const mine = B.filter(b => b.o === 'me' && !b._flying);
@@ -1476,30 +1480,36 @@ function initBallsAndTasks() {
       const cr = court.getBoundingClientRect(), law = court.querySelector('.sr-side.law');
       const startX = e.clientX, startY = e.clientY;
       let moved = false;
+      court.classList.add('is-dragging');
       const g = document.createElement('span');
       g.className = 'sr-ball sr-ghost';
       court.appendChild(g);
-      e.target.style.visibility = 'hidden';
+      ballEl.style.visibility = 'hidden';
       const mv = ev => {
         if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) moved = true;
         g.style.left = (ev.clientX - cr.left) + 'px';
         g.style.top = (ev.clientY - cr.top) + 'px';
         const r = law.getBoundingClientRect();
-        law.classList.toggle('drop', ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom);
+        law.classList.toggle('drop', ev.clientX > r.left - 12 && ev.clientX < r.right + 12 && ev.clientY > r.top - 12 && ev.clientY < r.bottom + 12);
       };
       mv(e);
-      const up = () => {
+      const cleanup = (doDrop) => {
         removeEventListener('pointermove', mv);
         removeEventListener('pointerup', up);
+        removeEventListener('pointercancel', cancel);
         g.remove();
-        e.target.style.visibility = '';
-        const hit = law.classList.contains('drop');
+        ballEl.style.visibility = '';
+        court.classList.remove('is-dragging');
+        const hit = doDrop && law.classList.contains('drop');
         law.classList.remove('drop');
         if (moved || hit) window.__skipClick = Date.now();
         if (hit) tryPass(court, target.no);
       };
+      const up = () => cleanup(true);
+      const cancel = () => cleanup(false);
       addEventListener('pointermove', mv);
       addEventListener('pointerup', up);
+      addEventListener('pointercancel', cancel);
     });
   });
 
