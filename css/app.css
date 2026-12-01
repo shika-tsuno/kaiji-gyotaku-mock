@@ -4049,9 +4049,12 @@ html, body {
 .page-subtabs-bar .c33-tab {
   padding: 0 10px;
 }
-/* ヘッダータブを持つページのタイトル下線を軽くして一体感を出す */
-.has-subtabs > .main-page-header {
-  border-bottom-color: rgba(70, 50, 60, 0.06);
+/* ヘッダータブを持つページのタイトル下線を完全に消して一体化する */
+.has-subtabs > .main-page-header,
+.detail-sticky-header .subpage-nav-bar,
+.detail-sticky-header .main-page-header {
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
 /* ===== 案件一覧（第33版） ===== */

@@ -4264,20 +4264,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- 全メインページ共通：ヘッダータブ（ジャンプ＆スクロール連動） ---
 (function initPageSubtabs() {
+  const scrollLockUntil = new Map();
+
   window.jumpPageSubtab = function (btn, viewId, targetId) {
     const bar = btn ? btn.closest(".page-subtabs-bar") : null;
+    const tabs = bar ? Array.from(bar.querySelectorAll(".c33-tab[data-target]")) : [];
+    const isFirst = tabs.length > 0 && tabs[0] === btn;
     if (bar) {
-      bar.querySelectorAll(".c33-tab").forEach((t) => t.classList.toggle("on", t === btn));
+      tabs.forEach((t) => t.classList.toggle("on", t === btn));
       btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
     }
     const view = document.getElementById(viewId);
     const target = document.getElementById(targetId);
     if (!view || !target) return;
+
+    scrollLockUntil.set(viewId, Date.now() + 650);
+
+    if (isFirst) {
+      view.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     const hdr = view.querySelector(".main-page-header");
     const sub = view.querySelector(".page-subtabs-bar");
     const offset = (hdr ? hdr.offsetHeight : 48) + (sub ? sub.offsetHeight : 40) + 6;
-    const top = target.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - offset;
-    view.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    const top = Math.max(0, target.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - offset);
+
+    if (view.scrollHeight > view.clientHeight + 2) {
+      view.scrollTo({ top, behavior: "smooth" });
+    } else {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   function bindScrollSync() {
@@ -4288,11 +4305,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const tabs = Array.from(bar.querySelectorAll(".c33-tab[data-target]"));
       let rafId = 0;
       view.addEventListener("scroll", () => {
+        if (Date.now() < (scrollLockUntil.get(viewId) || 0)) return;
         if (rafId) return;
         rafId = requestAnimationFrame(() => {
           rafId = 0;
+          if (view.scrollTop <= 10) {
+            tabs.forEach((t, i) => t.classList.toggle("on", i === 0));
+            return;
+          }
+          if (view.scrollTop + view.clientHeight >= view.scrollHeight - 8) {
+            tabs.forEach((t, i) => t.classList.toggle("on", i === tabs.length - 1));
+            return;
+          }
           const hdr = view.querySelector(".main-page-header");
-          const offset = (hdr ? hdr.offsetHeight : 48) + bar.offsetHeight + 24;
+          const offset = (hdr ? hdr.offsetHeight : 48) + bar.offsetHeight + 28;
           const vTop = view.getBoundingClientRect().top;
           let activeBtn = tabs[0];
           let bestTop = -Infinity;
