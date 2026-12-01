@@ -564,6 +564,140 @@
   transform: scale(0.96);
 }
 
+/* ホーム：媒体別開示件数（依頼・開示成功・回収の群の棒グラフ） */
+.hv2-gbar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 10px;
+}
+
+.hv2-gbar-leg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+}
+
+.hv2-gbar-leg i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.hv2-gbar-leg i.req {
+  background: var(--gbar-req, #8E82A8);
+}
+
+.hv2-gbar-leg i.ok {
+  background: var(--color-accent, #C2432A);
+}
+
+.hv2-gbar-leg i.rec {
+  background: var(--gbar-rec, #2D8A62);
+}
+
+.hv2-gbar-chart {
+  position: relative;
+  padding: 6px 6px 2px;
+}
+
+.hv2-gbar-grid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 14px;
+  min-height: 132px;
+  padding: 16px 6px 0;
+  border-bottom: 1.5px solid var(--color-border-strong, rgba(155, 143, 178, 0.30));
+  background:
+    linear-gradient(to bottom, transparent 49%, rgba(155, 143, 178, 0.14) 50%, transparent 51%) 0 0 / 100% 50% repeat-y;
+}
+
+.hv2-gbar-group {
+  flex: 1;
+  max-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.hv2-gbar-bars {
+  width: 100%;
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+}
+
+.hv2-gbar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  width: 22px;
+}
+
+.hv2-gbar-val {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary, #3B3054);
+  margin-bottom: 3px;
+  line-height: 1;
+}
+
+.hv2-gbar-val.is-zero {
+  color: var(--color-text-tertiary, #9B8FB2);
+  font-weight: 700;
+}
+
+.hv2-gbar-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 5px 5px 0 0;
+  transition: height 0.3s ease;
+}
+
+.hv2-gbar-bar.req {
+  background: var(--gbar-req, #8E82A8);
+}
+
+.hv2-gbar-bar.ok {
+  background: var(--color-accent, #C2432A);
+}
+
+.hv2-gbar-bar.rec {
+  background: var(--gbar-rec, #2D8A62);
+}
+
+.hv2-gbar-bar.is-zero {
+  opacity: 0.28;
+}
+
+.hv2-gbar-labels {
+  display: flex;
+  justify-content: space-around;
+  gap: 14px;
+  padding: 7px 6px 0;
+}
+
+.hv2-gbar-lbl {
+  flex: 1;
+  max-width: 140px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+}
+
 .cal-tbl th:last-child {
   text-align: right;
 }

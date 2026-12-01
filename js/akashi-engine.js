@@ -928,6 +928,61 @@
   }
 
   /**
+   * 媒体別の「依頼件数・開示成功件数・回収件数」を群の棒グラフ用に自動集計
+   */
+  function computeMediaGroupedStats(cases) {
+    const list = Array.isArray(cases) ? cases : [];
+    const buckets = new Map();
+    const normMedia = (c) => {
+      const raw = String(c.sv || c.media || "その他").trim();
+      if (/^x\b|twitter/i.test(raw)) return "X";
+      if (/5ch|5ちゃんねる|ちゃんねる/i.test(raw)) return "5ch";
+      return raw || "その他";
+    };
+    const isDisclosed = (c) => {
+      const step = Number(c.step || 0);
+      const st = String(c.st || c.status || "");
+      const ps = String(c.ps || "");
+      const snd = String(c.snd || "");
+      if (c.outcome === "disclosed" || c.outcome === "settled") return true;
+      if (c.k === "done" || step >= 10) return true;
+      if (/開示完了|特定済|示談|振込|解決|終了/.test(st + " " + ps)) return true;
+      if (snd && !/特定できず|不明|未/.test(snd)) return true;
+      return false;
+    };
+    const isRecovered = (c) => {
+      const step = Number(c.step || 0);
+      const st = String(c.st || c.status || "");
+      const ps = String(c.ps || "");
+      if (c.k === "done" || step >= 12) return true;
+      if (c.outcome === "settled" && /振込完了|回収|解決/.test(st + " " + ps)) return true;
+      if (/振込完了|回収済|解決/.test(st + " " + ps)) return true;
+      return false;
+    };
+
+    for (const c of list) {
+      const label = normMedia(c);
+      if (!buckets.has(label)) {
+        buckets.set(label, { media: label, requested: 0, disclosed: 0, recovered: 0 });
+      }
+      const b = buckets.get(label);
+      b.requested += 1;
+      if (isDisclosed(c)) b.disclosed += 1;
+      if (isRecovered(c)) b.recovered += 1;
+    }
+
+    // X・5chを先頭に、他媒体は依頼件数順で並べる
+    const order = (m) => (m === "X" ? 0 : m === "5ch" ? 1 : m === "その他" ? 99 : 10);
+    const groups = Array.from(buckets.values()).sort((a, b) => {
+      const oa = order(a.media), ob = order(b.media);
+      if (oa !== ob) return oa - ob;
+      return b.requested - a.requested;
+    });
+    const maxVal = groups.reduce((mx, g) => Math.max(mx, g.requested, g.disclosed, g.recovered), 1);
+    return { groups, maxVal };
+  }
+
+  /**
    * 金額フォーマット（¥1,200,000）
    */
   function formatYen(amount) {
@@ -1049,6 +1104,7 @@
     resolveDisclosurePhase,
     calcDisclosureLimit,
     computeHomeMetrics,
+    computeMediaGroupedStats,
     computeGloomMetrics,
     buildReasonRanking,
     generateAiAdvice,

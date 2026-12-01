@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201k">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201l">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201m">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -367,15 +367,18 @@
           <div class="hv2-bar-bg"><div class="hv2-bar-fill" style="width:61%"></div></div>
         </div>
 
-        <!-- 6. 媒体別開示件数 -->
+        <!-- 6. 媒体別開示件数（依頼・開示成功・回収の群の棒グラフ） -->
         <div class="hv2-sec">
           <div class="hv2-hd">
             <b>媒体別開示件数</b>
             <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
           </div>
-          <div class="hv2-hbar"><span class="hv2-hbar-lbl">X (Twitter)</span><div class="hv2-hbar-track"><div class="hv2-bar-fill" style="width:72%"></div></div><span class="hv2-hbar-num">7件</span></div>
-          <div class="hv2-hbar"><span class="hv2-hbar-lbl">5ch / 掲示板</span><div class="hv2-hbar-track"><div class="hv2-bar-fill sub" style="width:38%"></div></div><span class="hv2-hbar-num">3件</span></div>
-          <div class="hv2-hbar"><span class="hv2-hbar-lbl">その他</span><div class="hv2-hbar-track"><div class="hv2-bar-fill done" style="width:16%"></div></div><span class="hv2-hbar-num">1件</span></div>
+          <div class="hv2-gbar-legend" aria-label="グラフ凡例">
+            <span class="hv2-gbar-leg"><i class="req"></i>依頼件数</span>
+            <span class="hv2-gbar-leg"><i class="ok"></i>開示成功</span>
+            <span class="hv2-gbar-leg"><i class="rec"></i>回収件数</span>
+          </div>
+          <div id="home-media-grouped-chart" class="hv2-gbar-chart"></div>
         </div>
 
         <!-- 6-B. 開示通った件数 ＆ 権利侵害の理由（2つ並び円グラフ） -->
@@ -2540,9 +2543,9 @@
 <!-- トースト表示 -->
 <div id="toast" class="toast-msg"></div>
 
-<script src="js/akashi-engine.js?v=20261201k"></script>
+<script src="js/akashi-engine.js?v=20261201m"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201l"></script>
+<script src="js/app.js?v=20261201m"></script>
 
 </body>
 </html>

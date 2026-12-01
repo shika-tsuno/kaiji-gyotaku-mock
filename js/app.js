@@ -1319,6 +1319,9 @@ function initCasesView() {
       if (typeof window.__refreshUndisclosedAiStudio === 'function') {
         window.__refreshUndisclosedAiStudio();
       }
+      if (typeof window.__refreshHomeMediaGroupedChart === 'function') {
+        window.__refreshHomeMediaGroupedChart();
+      }
       return label;
     },
     addFromCapture(res) {
@@ -1363,6 +1366,7 @@ function initCasesView() {
         localStorage.setItem('kaiji_added_cases_v1', JSON.stringify(prev.slice(0, 30)));
       } catch {}
       if (typeof syncAddedCasesToSheetSchema === 'function') syncAddedCasesToSheetSchema();
+      if (typeof window.__refreshHomeMediaGroupedChart === 'function') window.__refreshHomeMediaGroupedChart();
       if (typeof renderGsSheetPreview === 'function' && document.getElementById('gs-sheet-preview')) {
         renderGsSheetPreview(currentGsSheetKey);
       }
@@ -4064,5 +4068,49 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener("DOMContentLoaded", renderLawyerShares);
   } else {
     renderLawyerShares();
+  }
+})();
+
+// --- ホーム画面：媒体別開示件数（依頼・開示成功・回収の群の棒グラフ） ---
+(function initHomeMediaGroupedChart() {
+  function renderHomeMediaGroupedChart() {
+    const host = document.getElementById("home-media-grouped-chart");
+    const engine = window.AkashiEngine;
+    if (!host || !engine || typeof engine.computeMediaGroupedStats !== "function") return;
+    const cases = window.__casesApi && typeof window.__casesApi.getCases === "function"
+      ? window.__casesApi.getCases()
+      : (engine.DEFAULT_SAMPLE_CASES || []);
+    const { groups, maxVal } = engine.computeMediaGroupedStats(cases);
+    if (!groups.length) {
+      host.innerHTML = '<div style="font-size:12px; color:#9B8FB2; padding:12px 0; text-align:center;">データがありません</div>';
+      return;
+    }
+    const barH = (v) => (v <= 0 ? 3 : Math.max(10, Math.round((v / maxVal) * 86)));
+    const gridHtml = groups.map((g) => {
+      const cols = [
+        { cls: "req", val: g.requested, title: "依頼件数" },
+        { cls: "ok", val: g.disclosed, title: "開示成功" },
+        { cls: "rec", val: g.recovered, title: "回収件数" },
+      ];
+      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件 / 回収${g.recovered}件">
+        <div class="hv2-gbar-bars">
+          ${cols.map((c) => `
+            <div class="hv2-gbar-col" aria-label="${escapeHtmlSafe(g.media)} ${c.title} ${c.val}件">
+              <span class="hv2-gbar-val${c.val === 0 ? " is-zero" : ""}">${c.val}</span>
+              <div class="hv2-gbar-bar ${c.cls}${c.val === 0 ? " is-zero" : ""}" style="height:${barH(c.val)}px;"></div>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+    }).join("");
+    const labelsHtml = groups.map((g) => `<div class="hv2-gbar-lbl">${escapeHtmlSafe(g.media)}</div>`).join("");
+    host.innerHTML = `<div class="hv2-gbar-grid">${gridHtml}</div><div class="hv2-gbar-labels">${labelsHtml}</div>`;
+  }
+
+  window.__refreshHomeMediaGroupedChart = renderHomeMediaGroupedChart;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderHomeMediaGroupedChart);
+  } else {
+    renderHomeMediaGroupedChart();
   }
 })();
