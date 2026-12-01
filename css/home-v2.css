@@ -82,19 +82,36 @@
   box-shadow: none !important;
 }
 
-/* 3. 月間カレンダー（クリーン・ガイドライン準拠） */
+/* 3. カレンダー（ホーム2週間 ＆ カレンダー全画面共通） */
 .hv2-cal-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.hv2-cal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hv2-cal-month {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--color-text-primary, #3B3054);
   letter-spacing: 0.01em;
+}
+
+.hv2-cal-subpill {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+  background: var(--color-bg-subtle, #FAF5F2);
+  border: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.22));
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 .hv2-cal-nav {
@@ -124,14 +141,14 @@
   color: var(--color-text-secondary, #7E7296);
   background: var(--color-bg-subtle, #FAF5F2);
   border-radius: var(--radius-md, 10px);
-  padding: 8px 0;
-  margin-bottom: 8px;
+  padding: 7px 0;
+  margin-bottom: 6px;
 }
 
 .hv2-cal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: 6px;
+  row-gap: 4px;
 }
 
 .hv2-day {
@@ -143,6 +160,8 @@
   font-weight: 600;
   color: var(--color-text-primary, #3B3054);
   position: relative;
+  cursor: pointer;
+  border-radius: 10px;
 }
 
 .hv2-day.muted {
@@ -150,7 +169,23 @@
   opacity: 0.5;
 }
 
-.hv2-day.today span {
+.hv2-day > span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hv2-day.selected:not(.today) > span {
+  background: var(--color-bg-subtle, #FAF5F2);
+  border: 1.5px solid var(--color-accent, #C2432A);
+  color: var(--color-accent, #C2432A);
+  font-weight: 800;
+}
+
+.hv2-day.today > span {
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -169,8 +204,26 @@
   border-radius: 50%;
   background: var(--color-accent, #C2432A);
   position: absolute;
-  top: 5px;
-  right: 10px;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hv2-day.today.has-dot::after {
+  bottom: 0;
+}
+
+.hv2-cal-empty {
+  padding: 14px 4px;
+  font-size: 12px;
+  color: var(--color-text-tertiary, #9B8FB2);
+  text-align: center;
+}
+
+#view-calendar .sr-body {
+  padding: 0 0 96px !important;
+  gap: 0 !important;
+  background: var(--color-bg-surface, #FFFFFF) !important;
 }
 
 .hv2-prog-banner {

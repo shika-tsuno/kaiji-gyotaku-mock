@@ -2671,6 +2671,182 @@ window.refreshGloomAiAdvice = function(btn) {
   }, 350);
 };
 
+/* ============================================================
+   7. ホーム2週間カレンダー ＆ カレンダー全画面（月間・予定一覧）
+   ============================================================ */
+function initCalendarViews() {
+  const homeGrid = document.getElementById('home-cal-grid');
+  const fullGrid = document.getElementById('full-cal-grid');
+  if (!homeGrid && !fullGrid) return;
+
+  const DOWS = ['日', '月', '火', '水', '木', '金', '土'];
+  const toYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parseYmd = s => {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+  };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayYmd = toYmd(today);
+
+  const CALENDAR_EVENTS = [
+    { ymd: '2026-11-21', title: '訴訟委任状の署名・返送期限', sub: '#01 サンプル太郎', tag: '期限', urgent: true, caseNo: 1 },
+    { ymd: '2026-11-26', title: 'X側IP開示 期日', sub: '#02 例のアカウント', tag: '期日', urgent: false, caseNo: 2 },
+    { ymd: '2026-11-28', title: '陳述書に署名 期限', sub: '#11 匿名レス702', tag: '期限', urgent: false, caseNo: 11 },
+    { ymd: '2026-12-02', title: 'X側IP開示 口頭弁論', sub: '#04 ダミー次郎 · 13:30', tag: '期日', urgent: true, caseNo: 4 },
+    { ymd: '2026-12-10', title: '示談金 30万円 振込予定', sub: '#05 匿名レス88', tag: '入金', urgent: false, caseNo: 5 },
+    { ymd: '2026-12-12', title: '仮処分 ウェブ期日', sub: '#07 通りすがりB · 14:00', tag: '期日', urgent: false, caseNo: 7 },
+    { ymd: '2026-12-18', title: '示談条件 回答期限', sub: '#09 匿名レス95', tag: '期限', urgent: false, caseNo: 9 },
+    { ymd: '2026-12-22', title: '申立書ドラフト確認', sub: '#10 くちわるガール', tag: '確認', urgent: false, caseNo: 10 },
+    { ymd: '2027-01-14', title: '経由プロバイダ開示請求 回答目安', sub: '#02 例のアカウント', tag: '目安', urgent: false, caseNo: 2 },
+  ];
+
+  const eventsByYmd = new Map();
+  CALENDAR_EVENTS.forEach(ev => {
+    if (!eventsByYmd.has(ev.ymd)) eventsByYmd.set(ev.ymd, []);
+    eventsByYmd.get(ev.ymd).push(ev);
+  });
+
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth(); // 0-indexed
+  let selectedYmd = todayYmd;
+
+  function buildEventRow(ev) {
+    const dt = parseYmd(ev.ymd);
+    const m = dt.getMonth() + 1;
+    const d = dt.getDate();
+    const w = DOWS[dt.getDay()];
+    return `
+      <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(${ev.caseNo}) : handleTabClick('cases')">
+        <div class="hv2-date-box${ev.urgent ? ' urgent' : ''}">
+          <span class="hv2-date-m">${m}月</span>
+          <strong class="hv2-date-d">${d}</strong>
+          <span class="hv2-date-w">${w}</span>
+        </div>
+        <div class="hv2-row-l">
+          <div class="hv2-row-t">${escapeHtmlSafe(ev.title)}</div>
+          <div class="hv2-row-s">${escapeHtmlSafe(ev.sub)}</div>
+        </div>
+        <span class="hv2-pill${ev.urgent ? '' : ' gray'}">${escapeHtmlSafe(ev.tag)}</span>
+      </div>
+    `;
+  }
+
+  function renderHomeTwoWeeks() {
+    if (!homeGrid) return;
+    const monthLbl = document.getElementById('home-cal-month');
+    const offsetMon = (today.getDay() + 6) % 7; // 月曜起点
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offsetMon);
+    if (monthLbl) monthLbl.textContent = `${today.getFullYear()}年${today.getMonth() + 1}月`;
+
+    const cells = [];
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const ymd = toYmd(d);
+      const isMuted = d.getMonth() !== today.getMonth();
+      const isToday = ymd === todayYmd;
+      const hasDot = eventsByYmd.has(ymd);
+      const cls = ['hv2-day'];
+      if (isMuted) cls.push('muted');
+      if (isToday) cls.push('today');
+      if (hasDot) cls.push('has-dot');
+      cells.push(`<div class="${cls.join(' ')}" data-ymd="${ymd}" onclick="openCalendarPage('${ymd}')"><span>${d.getDate()}</span></div>`);
+    }
+    homeGrid.innerHTML = cells.join('');
+  }
+
+  function renderFullCalendar() {
+    if (!fullGrid) return;
+    const monthLbl = document.getElementById('full-cal-month');
+    const dayHead = document.getElementById('cal-day-heading');
+    const dayBox = document.getElementById('cal-day-events');
+    const monthHead = document.getElementById('cal-month-heading');
+    const monthBox = document.getElementById('cal-month-events');
+
+    if (monthLbl) monthLbl.textContent = `${viewYear}年${viewMonth + 1}月`;
+
+    const first = new Date(viewYear, viewMonth, 1);
+    const last = new Date(viewYear, viewMonth + 1, 0);
+    const startPad = (first.getDay() + 6) % 7;
+    const totalCells = Math.ceil((startPad + last.getDate()) / 7) * 7;
+
+    const cells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const d = new Date(viewYear, viewMonth, 1 - startPad + i);
+      const ymd = toYmd(d);
+      const isMuted = d.getMonth() !== viewMonth;
+      const isToday = ymd === todayYmd;
+      const isSel = ymd === selectedYmd;
+      const hasDot = eventsByYmd.has(ymd);
+      const cls = ['hv2-day'];
+      if (isMuted) cls.push('muted');
+      if (isToday) cls.push('today');
+      if (isSel) cls.push('selected');
+      if (hasDot) cls.push('has-dot');
+      cells.push(`<div class="${cls.join(' ')}" data-ymd="${ymd}"><span>${d.getDate()}</span></div>`);
+    }
+    fullGrid.innerHTML = cells.join('');
+    fullGrid.querySelectorAll('.hv2-day').forEach(cell => {
+      cell.onclick = () => {
+        selectedYmd = cell.dataset.ymd;
+        const dt = parseYmd(selectedYmd);
+        viewYear = dt.getFullYear();
+        viewMonth = dt.getMonth();
+        renderFullCalendar();
+      };
+    });
+
+    // 選択日の予定
+    const selDate = parseYmd(selectedYmd);
+    if (dayHead) {
+      dayHead.textContent = `${selDate.getMonth() + 1}月${selDate.getDate()}日（${DOWS[selDate.getDay()]}）の予定`;
+    }
+    if (dayBox) {
+      const list = eventsByYmd.get(selectedYmd) || [];
+      dayBox.innerHTML = list.length
+        ? list.map(buildEventRow).join('')
+        : '<div class="hv2-cal-empty">この日の期日・予定はありません</div>';
+    }
+
+    // 表示月の全予定
+    const ymPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-`;
+    const monthEvents = CALENDAR_EVENTS.filter(ev => ev.ymd.startsWith(ymPrefix));
+    if (monthHead) monthHead.textContent = `${viewMonth + 1}月の期日・予定（${monthEvents.length}件）`;
+    if (monthBox) {
+      monthBox.innerHTML = monthEvents.length
+        ? monthEvents.map(buildEventRow).join('')
+        : '<div class="hv2-cal-empty">この月に登録されている期日・予定はありません</div>';
+    }
+  }
+
+  window.openCalendarPage = function(ymd) {
+    const target = ymd ? parseYmd(ymd) : today;
+    selectedYmd = toYmd(target);
+    viewYear = target.getFullYear();
+    viewMonth = target.getMonth();
+    renderFullCalendar();
+    switchView('view-calendar', true);
+  };
+
+  window.shiftCalendarMonth = function(delta) {
+    const d = new Date(viewYear, viewMonth + delta, 1);
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    renderFullCalendar();
+  };
+
+  window.jumpCalendarToday = function() {
+    selectedYmd = todayYmd;
+    viewYear = today.getFullYear();
+    viewMonth = today.getMonth();
+    renderFullCalendar();
+  };
+
+  renderHomeTwoWeeks();
+  renderFullCalendar();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   // Supabase初期化 & 認証セッション復元
   SupabaseStore.init();
@@ -2681,6 +2857,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initBallsAndTasks();
   initAnalyticsCharts();
   initUndisclosedAiStudio();
+  initCalendarViews();
 
   // スプレッドシート連携＆フォーマットプレビュー初期化
   loadGsConfig();
