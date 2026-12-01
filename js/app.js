@@ -4085,19 +4085,21 @@ document.addEventListener('DOMContentLoaded', () => {
       host.innerHTML = '<div style="font-size:12px; color:#9B8FB2; padding:12px 0; text-align:center;">データがありません</div>';
       return;
     }
-    const barH = (v) => (v <= 0 ? 3 : Math.max(10, Math.round((v / maxVal) * 86)));
+    const barH = (v) => (v <= 0 ? 16 : Math.max(22, Math.round((v / maxVal) * 88)));
     const gridHtml = groups.map((g) => {
+      const base = g.requested || 1;
+      const pct = (v) => Math.round((v / base) * 100);
       const cols = [
-        { cls: "req", val: g.requested, title: "依頼件数" },
-        { cls: "ok", val: g.disclosed, title: "開示成功" },
-        { cls: "rec", val: g.recovered, title: "回収件数" },
+        { cls: "req", val: g.requested, p: g.requested > 0 ? 100 : 0, title: "依頼件数" },
+        { cls: "ok", val: g.disclosed, p: pct(g.disclosed), title: "開示成功" },
+        { cls: "rec", val: g.recovered, p: pct(g.recovered), title: "回収件数" },
       ];
-      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件 / 回収${g.recovered}件">
+      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件(${pct(g.disclosed)}%) / 回収${g.recovered}件(${pct(g.recovered)}%)">
         <div class="hv2-gbar-bars">
           ${cols.map((c) => `
-            <div class="hv2-gbar-col" aria-label="${escapeHtmlSafe(g.media)} ${c.title} ${c.val}件">
+            <div class="hv2-gbar-col" aria-label="${escapeHtmlSafe(g.media)} ${c.title} ${c.val}件 ${c.p}%">
               <span class="hv2-gbar-val${c.val === 0 ? " is-zero" : ""}">${c.val}</span>
-              <div class="hv2-gbar-bar ${c.cls}${c.val === 0 ? " is-zero" : ""}" style="height:${barH(c.val)}px;"></div>
+              <div class="hv2-gbar-bar ${c.cls}${c.val === 0 ? " is-zero" : ""}" style="height:${barH(c.val)}px;"><span class="hv2-gbar-pct">${c.p}%</span></div>
             </div>
           `).join("")}
         </div>

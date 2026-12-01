@@ -629,11 +629,11 @@
 
 .hv2-gbar-bars {
   width: 100%;
-  height: 110px;
+  height: 112px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .hv2-gbar-col {
@@ -642,7 +642,7 @@
   align-items: center;
   justify-content: flex-end;
   height: 100%;
-  width: 22px;
+  width: 30px;
 }
 
 .hv2-gbar-val {
@@ -661,9 +661,22 @@
 
 .hv2-gbar-bar {
   width: 100%;
-  min-height: 3px;
+  min-height: 16px;
   border-radius: 5px 5px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: height 0.3s ease;
+}
+
+.hv2-gbar-pct {
+  font-size: 8.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
 }
 
 .hv2-gbar-bar.req {
@@ -679,7 +692,11 @@
 }
 
 .hv2-gbar-bar.is-zero {
-  opacity: 0.28;
+  background: rgba(155, 143, 178, 0.22);
+}
+
+.hv2-gbar-bar.is-zero .hv2-gbar-pct {
+  color: var(--color-text-tertiary, #9B8FB2);
 }
 
 .hv2-gbar-labels {
