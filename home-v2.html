@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201k">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201n">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201o">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -304,50 +304,51 @@
           </div>
         </div>
 
-        <!-- 3. 2週間カレンダー（全部見たい時はカレンダーページへ遷移） -->
-        <div class="hv2-sec" id="home-calendar-sec">
-          <div class="hv2-cal-top">
-            <div class="hv2-cal-title-wrap">
-              <div class="hv2-cal-month" id="home-cal-month">2026年12月</div>
-              <span class="hv2-cal-subpill">2週間</span>
+        <!-- 3 & 4. 2週間カレンダー＋直近の期日（統合フロートカード） -->
+        <div class="hv2-float-wrap" id="home-calendar-sec">
+          <div class="hv2-float-card">
+            <div class="hv2-cal-top">
+              <div class="hv2-cal-title-wrap">
+                <div class="hv2-cal-month" id="home-cal-month">2026年12月</div>
+                <span class="hv2-cal-subpill">2週間</span>
+              </div>
+              <button type="button" class="hv2-link" onclick="openCalendarPage()">すべて見る ›</button>
             </div>
-            <button type="button" class="hv2-link" onclick="openCalendarPage()">すべて見る ›</button>
-          </div>
-          <div class="hv2-cal-dow">
-            <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
-          </div>
-          <div class="hv2-cal-grid" id="home-cal-grid"></div>
-        </div>
+            <div class="hv2-cal-dow">
+              <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+            </div>
+            <div class="hv2-cal-grid" id="home-cal-grid"></div>
 
-        <!-- 4. 直近の期日 -->
-        <div class="hv2-sec">
-          <div class="hv2-hd">
-            <b>直近の期日</b>
-            <button type="button" class="hv2-link" onclick="handleTabClick('cases')">すべて見る ›</button>
-          </div>
-          <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(4) : handleTabClick('cases')">
-            <div class="hv2-date-box urgent">
-              <span class="hv2-date-m">12月</span>
-              <strong class="hv2-date-d">2</strong>
-              <span class="hv2-date-w">水</span>
+            <div class="hv2-float-divider"></div>
+
+            <div class="hv2-hd" style="margin-bottom:8px;">
+              <b>直近の期日</b>
+              <button type="button" class="hv2-link" onclick="handleTabClick('cases')">すべて見る ›</button>
             </div>
-            <div class="hv2-row-l">
-              <div class="hv2-row-t">X側IP開示 口頭弁論</div>
-              <div class="hv2-row-s">#04 ダミー次郎 · 13:30</div>
+            <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(4) : handleTabClick('cases')">
+              <div class="hv2-date-box urgent">
+                <span class="hv2-date-m">12月</span>
+                <strong class="hv2-date-d">2</strong>
+                <span class="hv2-date-w">水</span>
+              </div>
+              <div class="hv2-row-l">
+                <div class="hv2-row-t">X側IP開示 口頭弁論</div>
+                <div class="hv2-row-s">#04 ダミー次郎 · 13:30</div>
+              </div>
+              <span class="hv2-pill">あと2日</span>
             </div>
-            <span class="hv2-pill">あと2日</span>
-          </div>
-          <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(5) : handleTabClick('cases')">
-            <div class="hv2-date-box">
-              <span class="hv2-date-m">12月</span>
-              <strong class="hv2-date-d">10</strong>
-              <span class="hv2-date-w">木</span>
+            <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(5) : handleTabClick('cases')">
+              <div class="hv2-date-box">
+                <span class="hv2-date-m">12月</span>
+                <strong class="hv2-date-d">10</strong>
+                <span class="hv2-date-w">木</span>
+              </div>
+              <div class="hv2-row-l">
+                <div class="hv2-row-t">示談金 30万円 振込予定</div>
+                <div class="hv2-row-s">#05 匿名レス88</div>
+              </div>
+              <span class="hv2-pill gray">あと10日</span>
             </div>
-            <div class="hv2-row-l">
-              <div class="hv2-row-t">示談金 30万円 振込予定</div>
-              <div class="hv2-row-s">#05 匿名レス88</div>
-            </div>
-            <span class="hv2-pill gray">あと10日</span>
           </div>
         </div>
 
