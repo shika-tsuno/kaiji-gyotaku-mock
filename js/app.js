@@ -2859,7 +2859,11 @@ function initCalendarViews() {
     viewYear = target.getFullYear();
     viewMonth = target.getMonth();
     renderFullCalendar();
-    switchView('view-calendar', true);
+    handleTabClick('tasks');
+    setTimeout(() => {
+      const sec = document.getElementById('task-calendar-section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
   };
 
   window.shiftCalendarMonth = function(delta) {
