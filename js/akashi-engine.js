@@ -928,7 +928,7 @@
   }
 
   /**
-   * 媒体別の「依頼件数・開示成功件数・回収件数」を群の棒グラフ用に自動集計
+   * 媒体別の「依頼件数・開示成功件数・開示失敗件数・回収件数」を群の棒グラフ用に自動集計
    */
   function computeMediaGroupedStats(cases) {
     const list = Array.isArray(cases) ? cases : [];
@@ -950,6 +950,15 @@
       if (snd && !/特定できず|不明|未/.test(snd)) return true;
       return false;
     };
+    const isFailed = (c) => {
+      if (isDisclosed(c)) return false;
+      const st = String(c.st || c.status || "");
+      const ps = String(c.ps || "");
+      const snd = String(c.snd || "");
+      if (c.outcome === "rejected" || c.k === "stop") return true;
+      if (/止まった|停止|却下|不可|失敗|特定できず/.test(st + " " + ps + " " + snd)) return true;
+      return false;
+    };
     const isRecovered = (c) => {
       const step = Number(c.step || 0);
       const st = String(c.st || c.status || "");
@@ -963,11 +972,12 @@
     for (const c of list) {
       const label = normMedia(c);
       if (!buckets.has(label)) {
-        buckets.set(label, { media: label, requested: 0, disclosed: 0, recovered: 0 });
+        buckets.set(label, { media: label, requested: 0, disclosed: 0, failed: 0, recovered: 0 });
       }
       const b = buckets.get(label);
       b.requested += 1;
       if (isDisclosed(c)) b.disclosed += 1;
+      if (isFailed(c)) b.failed += 1;
       if (isRecovered(c)) b.recovered += 1;
     }
 
@@ -978,8 +988,71 @@
       if (oa !== ob) return oa - ob;
       return b.requested - a.requested;
     });
-    const maxVal = groups.reduce((mx, g) => Math.max(mx, g.requested, g.disclosed, g.recovered), 1);
+    const maxVal = groups.reduce((mx, g) => Math.max(mx, g.requested, g.disclosed, g.failed, g.recovered), 1);
     return { groups, maxVal };
+  }
+
+  /**
+   * 媒体別の「依頼〜開示までにかかる平均スケジュール感」を算出（詳細ポップアップ用内訳つき）
+   */
+  function computeMediaScheduleStats(cases) {
+    const grouped = computeMediaGroupedStats(cases);
+    const byMedia = new Map(grouped.groups.map((g) => [g.media, g]));
+    const templates = [
+      {
+        key: "X",
+        media: "X (Twitter)",
+        totalLabel: "約 4.5〜6ヶ月",
+        avgDays: 155,
+        summary: "海外法人あての手続きのため、IP開示に1.5〜2ヶ月ほどかかります",
+        stages: [
+          { key: "prep", label: "依頼・証拠整理〜申立て", range: "約2〜3週間", days: 18, note: "委任状・陳述書の準備と権利侵害の立証整理を行います。" },
+          { key: "site", label: "裁判所 → X社（IP・ログイン開示）", range: "約1.5〜2ヶ月", days: 52, note: "X社（米国法人）への送達・審理を経てログイン時IP等を受領します。" },
+          { key: "pv", label: "経由プロバイダ（契約者情報開示）", range: "約2.5〜3ヶ月", days: 85, note: "通信会社から発信者への意見照会を経て、氏名・住所が開示されます。" },
+        ],
+        postNote: "※ 発信者特定後、示談交渉〜振込回収まではさらに約1〜2ヶ月が目安です。",
+        tip: "Xはログイン時IP型のため、投稿から日が経っていても相手が使い続けていれば開示できるケースがあります。ただし早めの着手が有利です。",
+      },
+      {
+        key: "5ch",
+        media: "5ch / 掲示板",
+        totalLabel: "約 3.5〜5ヶ月",
+        avgDays: 125,
+        summary: "サイト側のIP仮処分が比較的早く、全体もXより短めです",
+        stages: [
+          { key: "prep", label: "依頼・証拠整理〜申立て", range: "約1〜2週間", days: 14, note: "対象レスの魚拓・前後文脈を整理し、仮処分をスピーディに申立てます。" },
+          { key: "site", label: "サイト側（IP開示仮処分）", range: "約3〜5週間", days: 31, note: "投稿時IPの保存期間（携帯約90日）に間に合わせるため最速で進めます。" },
+          { key: "pv", label: "経由プロバイダ（契約者情報開示）", range: "約2〜3ヶ月", days: 80, note: "ログ保全をかけたうえでプロバイダから氏名・住所の開示を受けます。" },
+        ],
+        postNote: "※ 発信者特定後、示談交渉〜振込回収まではさらに約1〜2ヶ月が目安です。",
+        tip: "5chは投稿時のIPのみ残るため、投稿から45日以内の着手が理想です。VPN経由のレスはプロバイダ段階で止まりやすい点に注意。",
+      },
+      {
+        key: "その他",
+        media: "その他（Instagram・TikTok等）",
+        totalLabel: "約 5〜7ヶ月",
+        avgDays: 180,
+        summary: "海外プラットフォーム審査が長めのため、余裕を持った計画が必要です",
+        stages: [
+          { key: "prep", label: "依頼・証拠整理〜申立て", range: "約2〜3週間", days: 20, note: "投稿URL・アカウントID・魚拓を揃え、海外法人向け申立書を作成します。" },
+          { key: "site", label: "サイト側（IP・アカウント開示）", range: "約2〜3ヶ月", days: 75, note: "海外法人とのやり取り・英訳資料の確認に時間がかかりやすい工程です。" },
+          { key: "pv", label: "経由プロバイダ（契約者情報開示）", range: "約2.5〜3ヶ月", days: 85, note: "プロバイダの意見照会・開示命令を経て発信者が特定されます。" },
+        ],
+        postNote: "※ 発信者特定後、示談交渉〜振込回収まではさらに約1〜2ヶ月が目安です。",
+        tip: "ストーリーズやリールは消えやすいため、見つけたその日にURL登録と魚拓保全を済ませておくとスムーズです。",
+      },
+    ];
+
+    return templates.map((tpl) => {
+      const stat = byMedia.get(tpl.key) || { requested: 0, disclosed: 0, failed: 0, recovered: 0 };
+      return {
+        ...tpl,
+        requested: stat.requested,
+        disclosed: stat.disclosed,
+        failed: stat.failed,
+        recovered: stat.recovered,
+      };
+    });
   }
 
   /**
@@ -1105,6 +1178,7 @@
     calcDisclosureLimit,
     computeHomeMetrics,
     computeMediaGroupedStats,
+    computeMediaScheduleStats,
     computeGloomMetrics,
     buildReasonRanking,
     generateAiAdvice,

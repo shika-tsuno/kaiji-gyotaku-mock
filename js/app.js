@@ -4092,9 +4092,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const cols = [
         { cls: "req", val: g.requested, p: g.requested > 0 ? 100 : 0, title: "依頼件数" },
         { cls: "ok", val: g.disclosed, p: pct(g.disclosed), title: "開示成功" },
+        { cls: "fail", val: g.failed, p: pct(g.failed), title: "開示失敗" },
         { cls: "rec", val: g.recovered, p: pct(g.recovered), title: "回収件数" },
       ];
-      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件(${pct(g.disclosed)}%) / 回収${g.recovered}件(${pct(g.recovered)}%)">
+      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件(${pct(g.disclosed)}%) / 開示失敗${g.failed}件(${pct(g.failed)}%) / 回収${g.recovered}件(${pct(g.recovered)}%)">
         <div class="hv2-gbar-bars">
           ${cols.map((c) => `
             <div class="hv2-gbar-col" aria-label="${escapeHtmlSafe(g.media)} ${c.title} ${c.val}件 ${c.p}%">
@@ -4114,5 +4115,103 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener("DOMContentLoaded", renderHomeMediaGroupedChart);
   } else {
     renderHomeMediaGroupedChart();
+  }
+})();
+
+// --- 分析ページ：媒体別の依頼〜開示までにかかる平均スケジュール感 ＋ 詳細ポップアップ ---
+(function initAnalyticsMediaSchedule() {
+  let latestItems = [];
+
+  function renderAnalyticsMediaSchedule() {
+    const host = document.getElementById("analytics-media-schedule-list");
+    const engine = window.AkashiEngine;
+    if (!host || !engine || typeof engine.computeMediaScheduleStats !== "function") return;
+    const cases = window.__casesApi && typeof window.__casesApi.getCases === "function"
+      ? window.__casesApi.getCases()
+      : (engine.DEFAULT_SAMPLE_CASES || []);
+    latestItems = engine.computeMediaScheduleStats(cases);
+
+    host.innerHTML = latestItems.map((it) => {
+      const totalDays = it.stages.reduce((s, x) => s + x.days, 0) || 1;
+      const segs = it.stages.map((st) => {
+        const w = Math.max(8, Math.round((st.days / totalDays) * 100));
+        return `<span class="an-sched-seg ${st.key}" style="width:${w}%;"></span>`;
+      }).join("");
+      const countText = it.requested > 0
+        ? `あなたの案件：依頼${it.requested}件・開示成功${it.disclosed}件`
+        : "一般的な実務目安";
+      return `<div class="an-sched-row" onclick="openMediaScheduleModal('${escapeHtmlSafe(it.key)}')" role="button" tabindex="0">
+        <div class="an-sched-row-top">
+          <span class="an-sched-media">${escapeHtmlSafe(it.media)}</span>
+          <span class="an-sched-dur-wrap">
+            <span class="an-sched-dur">${escapeHtmlSafe(it.totalLabel)}</span>
+            <span class="an-sched-more">詳細 ›</span>
+          </span>
+        </div>
+        <div class="an-sched-bar">${segs}</div>
+        <div class="an-sched-foot">
+          <span>${escapeHtmlSafe(it.summary)}</span>
+        </div>
+        <div class="an-sched-foot" style="margin-top:3px; font-weight:700;">
+          <span>${escapeHtmlSafe(countText)}</span>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  window.openMediaScheduleModal = function (mediaKey) {
+    if (!latestItems.length) renderAnalyticsMediaSchedule();
+    const item = latestItems.find((x) => x.key === mediaKey) || latestItems[0];
+    if (!item) return;
+    const titleEl = document.getElementById("media-sched-modal-title");
+    const bodyEl = document.getElementById("media-sched-modal-body");
+    const modal = document.getElementById("media-schedule-modal");
+    if (titleEl) titleEl.textContent = `${item.media} の平均スケジュール`;
+    if (bodyEl) {
+      const totalDays = item.stages.reduce((s, x) => s + x.days, 0) || 1;
+      const segs = item.stages.map((st) => `<span class="an-sched-seg ${st.key}" style="width:${Math.max(8, Math.round((st.days / totalDays) * 100))}%;"></span>`).join("");
+      const statsLine = item.requested > 0
+        ? `依頼 ${item.requested}件<br>開示成功 ${item.disclosed}件 / 失敗 ${item.failed}件`
+        : "登録案件 0件<br>（実務目安）";
+      bodyEl.innerHTML = `
+        <div class="an-sched-m-head">
+          <div>
+            <small>依頼〜発信者特定までの目安</small>
+            <b>${escapeHtmlSafe(item.totalLabel)}</b>
+          </div>
+          <div class="an-sched-m-stats">${statsLine}</div>
+        </div>
+        <div class="an-sched-bar" style="height:12px; margin:0;">${segs}</div>
+        <div class="an-sched-steps">
+          ${item.stages.map((st, idx) => `
+            <div class="an-sched-step">
+              <div class="an-sched-step-hd">
+                <span class="an-sched-step-name"><i class="an-sched-step-dot ${st.key}"></i>${idx + 1}. ${escapeHtmlSafe(st.label)}</span>
+                <span class="an-sched-step-days">${escapeHtmlSafe(st.range)}</span>
+              </div>
+              <div class="an-sched-step-note">${escapeHtmlSafe(st.note)}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="an-sched-postnote">${escapeHtmlSafe(item.postNote)}</div>
+        <div class="an-sched-tip">
+          <b>この媒体で早く・確実に進めるコツ</b>
+          ${escapeHtmlSafe(item.tip)}
+        </div>
+      `;
+    }
+    if (modal) modal.classList.add("active");
+  };
+
+  window.closeMediaScheduleModal = function () {
+    const modal = document.getElementById("media-schedule-modal");
+    if (modal) modal.classList.remove("active");
+  };
+
+  window.__refreshAnalyticsMediaSchedule = renderAnalyticsMediaSchedule;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderAnalyticsMediaSchedule);
+  } else {
+    renderAnalyticsMediaSchedule();
   }
 })();
