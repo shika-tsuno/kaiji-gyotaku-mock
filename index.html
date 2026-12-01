@@ -11,9 +11,9 @@
 <title>開示請求 進捗管理アプリ</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/app.css?v=20261125x">
+<link rel="stylesheet" href="css/app.css?v=20261201c">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261130d">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -130,6 +130,57 @@
           <div class="sr-rbtn soft" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
         </div>
 
+        <!-- 未開示案件のAI分析 ＆ 外部AI壁打ちプロンプト生成 -->
+        <div class="sr-card" id="analytics-ai-studio">
+          <div class="sr-hd">
+            <b>未開示のAI分析・外部AI壁打ち</b>
+            <span class="sr-badge" style="background:#C2432A;">プロンプト化</span>
+          </div>
+          <p class="hv2-studio-sub">開示できなかった案件の敗因を整理し、次を成功させる作戦を ChatGPT / Claude / Gemini にそのまま貼り付けて壁打ちできます。</p>
+
+          <div class="hv2-studio-field">
+            <label class="hv2-studio-lbl" for="ai-scope-select">
+              <span>1. 分析・壁打ちする対象</span>
+            </label>
+            <select id="ai-scope-select" class="hv2-studio-select"></select>
+          </div>
+
+          <div class="hv2-studio-field">
+            <div class="hv2-studio-lbl"><span>2. 相談テーマ（切り口）</span></div>
+            <div class="hv2-studio-chips" id="ai-goal-chips"></div>
+          </div>
+
+          <div class="hv2-studio-field">
+            <div class="hv2-studio-lbl"><span>アプリ内クイック分析：次を成功させるポイント</span></div>
+            <div class="hv2-studio-actions" id="ai-quick-actions"></div>
+          </div>
+
+          <div class="hv2-studio-prompt-wrap">
+            <div class="hv2-studio-prompt-top">
+              <span class="hv2-studio-prompt-title">
+                <span>外部AI 壁打ち用プロンプト</span>
+                <span class="hv2-studio-chars" id="ai-prompt-chars">0文字</span>
+              </span>
+              <label class="hv2-studio-chk">
+                <input type="checkbox" id="ai-anonymize-chk" checked>
+                <span>個人名・IDを伏せ字</span>
+              </label>
+            </div>
+            <input type="text" id="ai-user-note" class="hv2-studio-input" placeholder="追加で聞きたいこと（例：予算30万で優先したい／昨日新投稿あり）">
+            <textarea id="ai-prompt-output" class="hv2-studio-textarea" rows="8" aria-label="外部AI壁打ち用プロンプト"></textarea>
+            <button type="button" class="hv2-studio-copy-btn" onclick="copyExternalAiPrompt()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>プロンプトをコピー</span>
+            </button>
+            <div class="hv2-studio-launch-row">
+              <button type="button" class="hv2-studio-ai-btn" onclick="launchExternalAi('chatgpt')">ChatGPT ↗</button>
+              <button type="button" class="hv2-studio-ai-btn" onclick="launchExternalAi('claude')">Claude ↗</button>
+              <button type="button" class="hv2-studio-ai-btn" onclick="launchExternalAi('gemini')">Gemini ↗</button>
+            </div>
+            <div class="hv2-studio-note">※ 外部AIを開く際もプロンプト全文を自動コピーします。そのまま貼り付けて壁打ちを始められます（法的判断は担当弁護士へご確認ください）。</div>
+          </div>
+        </div>
+
         <!-- 落ち込む分析（クリックで展開） -->
         <div class="hv2-gloom-wrap" id="analytics-gloom-card">
           <button type="button" class="hv2-gloom-toggle" onclick="(function(btn){var b=document.getElementById('gloom-body');var o=b.classList.toggle('open');btn.querySelector('.hv2-gloom-chev').textContent=o?'閉じる ▲':'見る ▼';})(this)">
@@ -207,41 +258,9 @@
                 <li><strong>ログ保存期間切れを先回りで防ぐ：</strong>掲示板・モバイル回線は3ヶ月前後で記録が消えるため、発見から2週間以内のログ保存要請を優先するのが効果的です。</li>
                 <li><strong>回収効率の改善：</strong>現在の開示成功率は60%です。名誉毀損（55%）の案件を優先して進めることで、実質持ち出し額（¥922,000）の早期回収が見込めます。</li>
               </ul>
-              <div class="hv2-ai-meta" id="gloom-ai-meta">最終分析：2026/11/30 19:40（開示率60%・未開示8件をもとに分析）</div>
+              <div class="hv2-ai-meta" id="gloom-ai-meta">最終分析：2026/11/30 19:40（開示率60%・未開示案件をもとに分析）</div>
+              <button type="button" class="hv2-ai-jump-btn" onclick="openUndisclosedAiStudio('all')">外部AIで詳しく壁打ちする（プロンプト生成） ›</button>
             </div>
-            <script>
-              window.refreshGloomAiAdvice = function(btn) {
-                var list = document.getElementById('gloom-ai-list');
-                var meta = document.getElementById('gloom-ai-meta');
-                if (!list) return;
-                btn.disabled = true;
-                var span = btn.querySelector('span');
-                if (span) span.textContent = '分析中...';
-                var sets = [
-                  [
-                    '<strong>同定可能性の補強が有効：</strong>裁判所却下の50%が本人特定の弱さです。前後のリプライや引用元の文脈も魚拓に含めると通りやすくなります。',
-                    '<strong>同一アカウントの別投稿を活用：</strong>却下された投稿でも、同じ発信者の別投稿（保存済み3件）から再申立てすることで、着手金を抑えつつ開示を狙えます。',
-                    '<strong>VPN・海外IPの事前見極め：</strong>IP止まりを防ぐため、複数回投稿しているアカウントは時間帯・回線が異なる投稿を複数ピックアップしておくと特定率が上がります。'
-                  ],
-                  [
-                    '<strong>「明白性不足」での却下を減らす：</strong>意見・論評とみなされやすい投稿単体ではなく、事実の摘示（虚偽の経歴・犯罪歴の断定等）を含む別投稿をセットで提出すると開示率が上がる傾向があります。',
-                    '<strong>ログ保存期間切れを先回りで防ぐ：</strong>掲示板・モバイル回線は3ヶ月前後で記録が消えるため、発見から2週間以内のログ保存要請を優先するのが効果的です。',
-                    '<strong>回収効率の改善：</strong>現在の開示成功率は60%です。名誉毀損（55%）の案件を優先して進めることで、実質持ち出し額（¥922,000）の早期回収が見込めます。'
-                  ]
-                ];
-                var idx = Number(list.dataset.idx || 0);
-                setTimeout(function() {
-                  list.innerHTML = sets[idx % sets.length].map(function(t){ return '<li>' + t + '</li>'; }).join('');
-                  list.dataset.idx = String(idx + 1);
-                  var d = new Date();
-                  var ts = d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-                  if (meta) meta.textContent = '最終分析：' + ts + '（最新の開示率・却下傾向をもとに再分析）';
-                  if (span) span.textContent = '更新';
-                  btn.disabled = false;
-                  if (typeof showToast === 'function') showToast('AIアドバイスを更新しました');
-                }, 450);
-              };
-            </script>
           </div>
         </div>
       </div>
@@ -757,85 +776,8 @@
           </div>
 
           <div class="card" style="padding:14px 12px; background:#FFFFFF; border:1px solid rgba(155,143,178,0.18); border-radius:18px; box-shadow:0 2px 8px rgba(59,48,84,0.04);">
-            <div class="tl" id="kd-timeline" style="position:relative; padding-left:22px;">
-              <!-- 縦線 -->
-              <div style="position:absolute; left:6px; top:8px; bottom:12px; width:2px; background:linear-gradient(180deg, #5A4E52 0%, #C2432A 60%, #D6CECA 100%);"></div>
-              <!-- 追加された進捗ステップ差し込み先 -->
-              <div id="kd-timeline-added"></div>
-
-              <!-- ステップ 1: 投稿 -->
-              <div style="position:relative; margin-bottom:14px;">
-                <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#5A4E52; border:2.5px solid #FFFFFF; box-shadow:0 0 0 1px #5A4E52;"></div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:12.5px; font-weight:700; color:var(--sys-label-primary);">投稿</span>
-                  <span style="font-size:11px; color:var(--sys-label-secondary); font-family:monospace;">8/10</span>
-                </div>
-              </div>
-
-              <!-- ステップ 2: 弁護士に依頼 -->
-              <div style="position:relative; margin-bottom:14px;">
-                <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#5A4E52; border:2.5px solid #FFFFFF; box-shadow:0 0 0 1px #5A4E52;"></div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:12.5px; font-weight:700; color:var(--sys-label-primary);">弁護士に依頼</span>
-                  <span style="font-size:11px; color:var(--sys-label-secondary); font-family:monospace;">9/11</span>
-                </div>
-              </div>
-
-              <!-- ステップ 3: 申立（Step 03 コンテンツ提供者） -->
-              <div style="position:relative; margin-bottom:14px;">
-                <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#5A4E52; border:2.5px solid #FFFFFF; box-shadow:0 0 0 1px #5A4E52;"></div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:12.5px; font-weight:700; color:var(--sys-label-primary);">申立（Step 03 コンテンツ提供者）</span>
-                  <span style="font-size:11px; color:var(--sys-label-secondary); font-family:monospace;">10/20</span>
-                </div>
-              </div>
-
-              <!-- ステップ 4: いま・今日 10/26 (アクティブカード) -->
-              <div style="position:relative; margin-bottom:16px;">
-                <div style="position:absolute; left:-22px; top:4px; width:14px; height:14px; border-radius:50%; background:#C2432A; border:2.5px solid #FFFFFF; box-shadow:0 0 0 2px #C2432A;"></div>
-                
-                <div style="background:rgba(194,67,42,0.07); border:1.5px solid rgba(194,67,42,0.55); border-radius:14px; padding:10px 12px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <span style="font-size:11px; font-weight:800; color:#C2432A;">いま・今日 10/26</span>
-                    <span style="font-size:9.5px; font-weight:800; background:#C2432A; color:#FFFFFF; padding:1.5px 6px; border-radius:4px;">次回期日決定済</span>
-                  </div>
-                  <div style="font-size:14px; font-weight:800; color:#1E1B2E; margin-bottom:2px;">
-                    X側のIP開示待ち
-                  </div>
-                  <div style="font-size:11px; color:var(--sys-label-secondary); margin-bottom:8px;">
-                    アクセスログ保存申請済
-                  </div>
-
-                  <!-- 白枠期日カード -->
-                  <div style="background:#FFFFFF; border-radius:10px; padding:8px 10px; border:1px solid rgba(255,138,101,0.3); display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:16px;">📅</span>
-                    <div>
-                      <div style="font-size:10px; font-weight:700; color:var(--accent-peach-text);">次回期日 - 口頭弁論</div>
-                      <div style="font-size:12.5px; font-weight:800; color:var(--sys-label-primary);">11/12（木）13:30</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- ステップ 5: 期日 10/30 (予定) -->
-              <div style="position:relative; margin-bottom:14px;">
-                <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#CBD5E1; border:2.5px solid #FFFFFF;"></div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">期日</span>
-                  <span style="font-size:11px; color:var(--sys-label-tertiary); font-family:monospace;">10/30</span>
-                </div>
-              </div>
-
-              <!-- ステップ 6: 開示 予定 -->
-              <div style="position:relative;">
-                <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#CBD5E1; border:2.5px solid #FFFFFF;"></div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">開示</span>
-                  <span style="font-size:11px; color:var(--sys-label-tertiary);">予定</span>
-                </div>
-              </div>
-
-            </div>
+            <div id="kd-prog-summary" class="kd-prog-summary"></div>
+            <div class="tl kd-tl" id="kd-timeline"></div>
           </div>
         </div>
 
@@ -849,31 +791,31 @@
           <div class="card" style="padding:4px 14px; background:#FFFFFF; border:1px solid rgba(155,143,178,0.18); border-radius:18px; box-shadow:0 2px 8px rgba(59,48,84,0.04);">
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">投稿No.</span>
-              <span style="font-size:12px; font-weight:700; color:var(--sys-label-primary); font-family:monospace;">20081001</span>
+              <span id="kd-info-no" style="font-size:12px; font-weight:700; color:var(--sys-label-primary); font-family:monospace;">20081001</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">投稿日時</span>
-              <span style="font-size:12px; font-weight:700; color:var(--sys-label-primary);">2026/08/10 21:18</span>
+              <span id="kd-info-date" style="font-size:12px; font-weight:700; color:var(--sys-label-primary);">2026/08/10 21:18</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">権利侵害の理由</span>
-              <span style="font-size:12px; font-weight:700; color:var(--sys-label-primary);">名誉毀損・侮辱・名誉感情侵害</span>
+              <span id="kd-info-reason" style="font-size:12px; font-weight:700; color:var(--sys-label-primary);">名誉毀損・侮辱・名誉感情侵害</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">いまの状況</span>
-              <span style="font-size:12px; font-weight:700; color:var(--sys-label-primary);">X側IP開示待ち</span>
+              <span id="kd-info-ps" style="font-size:12px; font-weight:700; color:var(--sys-label-primary); text-align:right; max-width:220px;">X側IP開示待ち</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">証拠</span>
-              <span style="font-size:12px; font-weight:700; color:var(--sys-label-primary); font-family:monospace;">証拠_20081001.png</span>
+              <span id="kd-info-file" style="font-size:12px; font-weight:700; color:var(--sys-label-primary); font-family:monospace;">証拠_20081001.png</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--sys-separator);">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">状態</span>
-              <span style="font-size:10.5px; font-weight:800; background:rgba(255,117,87,0.15); color:var(--accent-peach-text); padding:2px 8px; border-radius:6px;">未解決</span>
+              <span id="kd-info-state" style="font-size:10.5px; font-weight:800; background:rgba(255,117,87,0.15); color:var(--accent-peach-text); padding:2px 8px; border-radius:6px;">未解決</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0;">
               <span style="font-size:12px; font-weight:600; color:var(--sys-label-secondary);">URL</span>
-              <span style="font-size:11.5px; font-weight:700; color:var(--accent-peach-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px; font-family:monospace;">x.com/dummy_jiro/status/...</span>
+              <span id="kd-info-url" style="font-size:11.5px; font-weight:700; color:var(--accent-peach-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px; font-family:monospace;">x.com/dummy_jiro/status/...</span>
             </div>
           </div>
         </div>
@@ -2483,17 +2425,19 @@
       <div>
         <label style="display:block; font-size:12px; font-weight:700; color:#4A3E43; margin-bottom:5px;">手続きステップ</label>
         <select id="prog-step-select" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(70,50,60,0.18); background:#FAFAFA; font-size:13px; color:#2B2433; font-family:inherit;">
-          <option value="魚拓保全・証拠整理">Step 01：魚拓保全・証拠整理</option>
-          <option value="弁護士へ共有・依頼">Step 02：弁護士へ共有・依頼</option>
-          <option value="コンテンツ提供者へ開示申立">Step 03：コンテンツ提供者へ開示申立</option>
-          <option value="X社からIPアドレス開示受領" selected>Step 04：X社からIPアドレス開示受領</option>
-          <option value="経由プロバイダ特定">Step 05：経由プロバイダ特定</option>
-          <option value="プロバイダへ発信者情報開示請求">Step 06：プロバイダへ発信者情報開示請求</option>
-          <option value="意見照会書・回答待ち">Step 07：意見照会書・回答待ち</option>
-          <option value="発信者情報開示（氏名・住所判明）">Step 08：発信者情報開示（氏名・住所判明）</option>
-          <option value="内容証明送付・示談交渉">Step 09：内容証明送付・示談交渉</option>
-          <option value="示談成立・振込待ち">Step 10：示談成立・振込待ち</option>
-          <option value="解決（入金完了）">Step 12：解決（入金完了）</option>
+          <option value="1">Step 01：証拠整理・弁護士へ共有</option>
+          <option value="2">Step 02：開示可能性確認・弁護士準備</option>
+          <option value="3">Step 03：依頼者書類の署名・発送</option>
+          <option value="4">Step 04：弁護士が申立て最終準備</option>
+          <option value="5">Step 05：発信者情報開示命令・仮処分申立て</option>
+          <option value="6">Step 06：裁判所による開示命令</option>
+          <option value="7">Step 07：ウェブ期日・仮処分審理</option>
+          <option value="8">Step 08：サイト側（X等）のIP開示待ち／受領</option>
+          <option value="9">Step 09：経由プロバイダ特定・開示請求</option>
+          <option value="10">Step 10：発信者特定・示談交渉</option>
+          <option value="11">Step 11：示談了承・振込待ち</option>
+          <option value="12">Step 12：振込完了・解決</option>
+          <option value="stop">手続停止・見送り（特定不可／却下等）</option>
         </select>
       </div>
       <div>
@@ -2525,9 +2469,9 @@
 <!-- トースト表示 -->
 <div id="toast" class="toast-msg"></div>
 
-<script src="js/akashi-engine.js?v=20261201"></script>
+<script src="js/akashi-engine.js?v=20261201d"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261125w"></script>
+<script src="js/app.js?v=20261201d"></script>
 
 </body>
 </html>

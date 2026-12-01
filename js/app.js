@@ -445,9 +445,195 @@ function openFlowchartInMore() {
   }
 }
 
+const CASE_PROGRESS_STEPS = [
+  { step: 1, title: '証拠整理・弁護士へ共有', short: '弁護士に連絡済', defaultSt: '準備中', defaultK: 'warn' },
+  { step: 2, title: '開示可能性確認・弁護士準備', short: '弁護士が準備中', defaultSt: '準備中', defaultK: 'go' },
+  { step: 3, title: '依頼者書類の署名・発送', short: '書類発送待ち', defaultSt: '依頼者待ち', defaultK: 'warn' },
+  { step: 4, title: '弁護士が申立て最終準備', short: '申立準備中', defaultSt: '準備中', defaultK: 'go' },
+  { step: 5, title: '発信者情報開示命令・仮処分申立て', short: '開示命令申立て', defaultSt: '進行中', defaultK: 'go' },
+  { step: 6, title: '裁判所による開示命令', short: '開示命令発令', defaultSt: '進行中', defaultK: 'go' },
+  { step: 7, title: 'ウェブ期日・仮処分審理', short: 'ウェブ期日待ち', defaultSt: '進行中', defaultK: 'go' },
+  { step: 8, title: 'サイト側（X等）のIP開示待ち／受領', short: 'X側IP開示待ち', defaultSt: '進行中', defaultK: 'go' },
+  { step: 9, title: '経由プロバイダ特定・開示請求', short: 'プロバイダ照会中', defaultSt: '進行中', defaultK: 'go' },
+  { step: 10, title: '発信者特定・示談交渉', short: '示談交渉中', defaultSt: '進行中', defaultK: 'go' },
+  { step: 11, title: '示談了承・振込待ち', short: '振込待ち', defaultSt: '進行中', defaultK: 'go' },
+  { step: 12, title: '振込完了・解決', short: '振込完了（解決）', defaultSt: '終了', defaultK: 'done' },
+];
+
+function escapeHtmlSafe(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatShortDateLabel(ymd) {
+  const s = String(ymd || '').trim();
+  const m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) return `${Number(m[2])}/${Number(m[3])}`;
+  return s || '';
+}
+
+function loadCaseProgressStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('kaiji_case_progress_v2') || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCaseProgressStore(store) {
+  try {
+    localStorage.setItem('kaiji_case_progress_v2', JSON.stringify(store));
+  } catch {}
+}
+
+function renderCaseProgressTimeline(d) {
+  const tl = document.getElementById('kd-timeline');
+  const sum = document.getElementById('kd-prog-summary');
+  if (!tl || !d) return;
+
+  const isStopped = d.k === 'stop' || d.st === '止まった';
+  const isResolved = !isStopped && (d.k === 'done' || d.st === '終了' || Number(d.step) >= 12);
+  const curStep = Math.max(1, Math.min(12, Number(d.step) || 1));
+  const pct = Math.round((curStep / 12) * 100);
+  const pillCls = isStopped ? 'stop' : isResolved ? 'done' : d.k === 'warn' ? 'warn' : 'go';
+  const stepMeta = CASE_PROGRESS_STEPS[curStep - 1] || CASE_PROGRESS_STEPS[0];
+
+  if (sum) {
+    const stepSummaryLabel = isStopped
+      ? `Step ${String(curStep).padStart(2, '0')} / 12 で停止`
+      : isResolved
+        ? '全12ステップ完了（解決）'
+        : `Step ${String(curStep).padStart(2, '0')} / 12`;
+    sum.innerHTML = `
+      <div class="kd-prog-summary-top">
+        <span class="kd-prog-step-lbl">${stepSummaryLabel}<small>${escapeHtmlSafe(stepMeta.short)}</small></span>
+        <span class="kd-prog-pill ${pillCls}">${escapeHtmlSafe(d.st || stepMeta.defaultSt)}</span>
+      </div>
+      <div class="kd-prog-track"><div class="kd-prog-fill ${pillCls}" style="width:${pct}%"></div></div>
+    `;
+  }
+
+  const milestones = d.milestones || {};
+  const postDateShort = formatShortDateLabel(d.date) || '記録済';
+  const contextParts = [];
+  if (d.snd && d.snd !== '特定できず') contextParts.push(`発信者：${d.snd}`);
+  if (d.pv) contextParts.push(`経由プロバイダ：${d.pv}`);
+  const activeMilestone = milestones[curStep] || {};
+  const activeMemo = activeMilestone.memo || contextParts.join(' ・ ');
+  const activeDate = activeMilestone.date || '';
+
+  const linePct = isResolved ? 100 : isStopped ? 100 : Math.min(92, Math.max(12, Math.round((curStep / 13) * 100)));
+  const lineGrad = isResolved
+    ? 'linear-gradient(180deg, #5A4E52 0%, #24704F 100%)'
+    : isStopped
+      ? 'linear-gradient(180deg, #5A4E52 0%, #7E7296 100%)'
+      : `linear-gradient(180deg, #5A4E52 0%, #C2432A ${linePct}%, #D6CECA ${Math.min(100, linePct + 6)}%, #D6CECA 100%)`;
+
+  const rows = [];
+  // 起点：投稿・魚拓保全
+  rows.push(`
+    <div class="kd-tl-item is-done">
+      <div class="kd-tl-dot"></div>
+      <div class="kd-tl-row">
+        <span class="kd-tl-name"><span class="kd-tl-num">起点</span><span>対象投稿の発生・魚拓保全（${escapeHtmlSafe(d.sv || 'X')}）</span></span>
+        <span class="kd-tl-date">${escapeHtmlSafe(postDateShort)}</span>
+      </div>
+    </div>
+  `);
+
+  const maxStepToRender = isStopped ? curStep : 12;
+  for (let i = 1; i <= maxStepToRender; i++) {
+    const meta = CASE_PROGRESS_STEPS[i - 1];
+    const numStr = String(i).padStart(2, '0');
+    const ms = milestones[i] || {};
+
+    if (i < curStep) {
+      rows.push(`
+        <div class="kd-tl-item is-done">
+          <div class="kd-tl-dot"></div>
+          <div class="kd-tl-row">
+            <span class="kd-tl-name"><span class="kd-tl-num">${numStr}</span><span>${escapeHtmlSafe(meta.title)}</span></span>
+            <span class="kd-tl-date">${escapeHtmlSafe(ms.date || '済')}</span>
+          </div>
+          ${ms.memo ? `<div class="kd-tl-submemo">${escapeHtmlSafe(ms.memo)}</div>` : ''}
+        </div>
+      `);
+    } else if (i === curStep) {
+      const stateCls = isResolved ? ' is-resolved' : isStopped ? ' is-stopped' : '';
+      const tagText = isResolved
+        ? `完了${activeDate ? ' · ' + activeDate : ''}`
+        : isStopped
+          ? `手続停止${activeDate ? ' · ' + activeDate : ''}`
+          : `いま · Step ${numStr}${activeDate ? '（' + activeDate + '）' : ''}`;
+      const badgeText = isResolved
+        ? '解決済'
+        : isStopped
+          ? '停止'
+          : d.nextDate
+            ? '期日・期限あり'
+            : (d.st || '進行中');
+      const nextHtml = !isResolved && !isStopped && d.nextDate ? `
+        <div class="kd-tl-next">
+          <span class="kd-tl-next-ic">📅</span>
+          <div>
+            <div class="kd-tl-next-lbl">${escapeHtmlSafe(d.nextLabel || '次回期日・予定')}</div>
+            <div class="kd-tl-next-val">${escapeHtmlSafe(d.nextDate)}</div>
+          </div>
+        </div>
+      ` : '';
+
+      const stoppedAiBtnHtml = isStopped
+        ? `<button type="button" class="kd-tl-ai-btn" onclick="openUndisclosedAiStudio('#${String(d.no).padStart(2, '0')}')">✨ この未開示案件を外部AIと壁打ちする ›</button>`
+        : '';
+
+      rows.push(`
+        <div class="kd-tl-item is-current${stateCls}">
+          <div class="kd-tl-dot"></div>
+          <div class="kd-tl-card">
+            <div class="kd-tl-card-hd">
+              <span class="kd-tl-card-tag">${escapeHtmlSafe(tagText)}</span>
+              <span class="kd-tl-card-badge">${escapeHtmlSafe(badgeText)}</span>
+            </div>
+            <div class="kd-tl-card-title">${escapeHtmlSafe(d.ps || meta.title)}</div>
+            <div class="kd-tl-card-step">Step ${numStr}：${escapeHtmlSafe(meta.title)}</div>
+            ${activeMemo ? `<div class="kd-tl-card-memo">${escapeHtmlSafe(activeMemo)}</div>` : ''}
+            ${nextHtml}
+            ${stoppedAiBtnHtml}
+          </div>
+          ${isStopped ? '<div class="kd-tl-stopped-note">※ 以降のステップ（Step ' + String(curStep + 1).padStart(2, '0') + '〜12）は手続停止のため進行していません</div>' : ''}
+        </div>
+      `);
+    } else {
+      rows.push(`
+        <div class="kd-tl-item is-upcoming">
+          <div class="kd-tl-dot"></div>
+          <div class="kd-tl-row">
+            <span class="kd-tl-name"><span class="kd-tl-num">${numStr}</span><span>${escapeHtmlSafe(meta.title)}</span></span>
+            <span class="kd-tl-date">予定</span>
+          </div>
+        </div>
+      `);
+    }
+  }
+
+  tl.innerHTML = `<div class="kd-tl-line" style="background:${lineGrad};"></div>` + rows.join('');
+}
+
 function openAddProgressModal() {
+  const stepSel = document.getElementById('prog-step-select');
+  const cur = window.__casesApi && typeof window.__casesApi.getCurrentCase === 'function'
+    ? window.__casesApi.getCurrentCase()
+    : null;
+  if (stepSel && cur) {
+    const nextStep = cur.k === 'stop' ? 'stop' : String(Math.min(12, (Number(cur.step) || 1) + (cur.step >= 12 ? 0 : 1)));
+    stepSel.value = nextStep;
+  }
   const dateInp = document.getElementById('prog-date-input');
-  if (dateInp && !dateInp.value) dateInp.value = new Date().toISOString().slice(0, 10);
+  if (dateInp) dateInp.value = new Date().toISOString().slice(0, 10);
   const memoInp = document.getElementById('prog-memo-input');
   const nextInp = document.getElementById('prog-next-input');
   if (memoInp) memoInp.value = '';
@@ -462,41 +648,31 @@ function closeAddProgressModal() {
 }
 
 function renderAddedProgressTimeline() {
-  const box = document.getElementById('kd-timeline-added');
-  if (!box) return;
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem('kaiji_added_progress_v1') || '[]'); } catch {}
-  if (!Array.isArray(list) || !list.length) { box.innerHTML = ''; return; }
-  box.innerHTML = list.map(item => `
-    <div style="position:relative; margin-bottom:14px;">
-      <div style="position:absolute; left:-22px; top:3px; width:14px; height:14px; border-radius:50%; background:#C2432A; border:2.5px solid #FFFFFF; box-shadow:0 0 0 2px #C2432A;"></div>
-      <div style="background:rgba(194,67,42,0.06); border:1px solid rgba(194,67,42,0.28); border-radius:12px; padding:8px 10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-size:12.5px; font-weight:800; color:#2B2433;">${item.step}</span>
-          <span style="font-size:10.5px; color:#C2432A; font-weight:700; font-family:monospace;">${item.dateLabel}</span>
-        </div>
-        ${item.memo ? `<div style="font-size:11px; color:#5A4E52; margin-top:4px; line-height:1.45;">${item.memo}</div>` : ''}
-        ${item.next ? `<div style="font-size:10.5px; color:#C2432A; font-weight:700; margin-top:4px;">📅 次回：${item.next}</div>` : ''}
-      </div>
-    </div>
-  `).join('');
+  const cur = window.__casesApi && typeof window.__casesApi.getCurrentCase === 'function'
+    ? window.__casesApi.getCurrentCase()
+    : null;
+  if (cur) renderCaseProgressTimeline(cur);
 }
 
 function handleSaveProgress() {
-  const step = (document.getElementById('prog-step-select')?.value || '').trim();
+  const stepVal = (document.getElementById('prog-step-select')?.value || '').trim();
   const dateRaw = (document.getElementById('prog-date-input')?.value || '').trim();
   const memo = (document.getElementById('prog-memo-input')?.value || '').trim();
   const next = (document.getElementById('prog-next-input')?.value || '').trim();
-  if (!step) return;
-  const parts = dateRaw.split('-');
-  const dateLabel = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : '今日';
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem('kaiji_added_progress_v1') || '[]'); } catch {}
-  list.unshift({ step, dateRaw, dateLabel, memo, next, createdAt: Date.now() });
-  localStorage.setItem('kaiji_added_progress_v1', JSON.stringify(list.slice(0, 30)));
-  renderAddedProgressTimeline();
+  if (!stepVal) return;
+
+  const dateLabel = formatShortDateLabel(dateRaw) || '今日';
+  const cur = window.__casesApi && typeof window.__casesApi.getCurrentCase === 'function'
+    ? window.__casesApi.getCurrentCase()
+    : null;
+
+  if (cur && typeof window.__casesApi.applyProgressUpdate === 'function') {
+    const label = window.__casesApi.applyProgressUpdate(cur.no, { stepVal, dateRaw, dateLabel, memo, next });
+    closeAddProgressModal();
+    showToast(`「${label}」へ進捗を更新しました`);
+    return;
+  }
   closeAddProgressModal();
-  showToast(`「${step}」をタイムラインに追加しました`);
 }
 
 function openMediaLightbox(url) {
@@ -553,7 +729,8 @@ function showToast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  const duration = String(msg || '').length > 35 ? 4500 : 2200;
+  t._timer = setTimeout(() => t.classList.remove('show'), duration);
 }
 
 /* ============================================================
@@ -593,19 +770,143 @@ function initCasesView() {
       pv: '',
       step: 1,
       k: 'warn',
-      ps: '魚拓保全済・弁護士へ共有待ち'
+      ps: '魚拓保全済・弁護士へ共有待ち',
+      reason: '名誉毀損・脅迫の疑い',
+      milestones: {
+        1: { date: '11/25', memo: 'X投稿の魚拓・添付画像2枚を保全済。神田弁護士へ共有待ち' }
+      }
     },
-    { no: 1, name: 'サンプル太郎', sv: 'X', id: '@sample_user01', st: '依頼者待ち', date: '2026-03-14', post: 'A・Bの件、まだ許せません…', snd: '', pv: '', step: 3, k: 'warn', ps: '私の書類発送待ち（期限あと2日）' },
-    { no: 2, name: '例のアカウント', sv: 'X', id: '@example_acc', st: '進行中', date: '2026-05-02', post: '〇〇はいつも嘘ばかり…', snd: '', pv: '朝日ネット', step: 8, k: 'go', ps: 'X側のIP開示待ち（次回期日 11/26）' },
-    { no: 3, name: 'しつこい人A', sv: '5ch', id: '〇〇スレ >>345', st: '準備中', date: '2026-06-21', post: 'あいつの住所知ってる人いる？…', snd: '', pv: 'オプテージ', step: 2, k: 'go', ps: '弁護士が申立て準備中' },
-    { no: 4, name: 'ダミー次郎', sv: 'X', id: '@dummy_jiro', st: '依頼者待ち', date: '2026-08-10', post: '頭おかしいんじゃないの…', snd: '', pv: 'ソフトバンク', step: 8, k: 'warn', ps: 'Xの回答書が届いた（結果記録待ち）' },
-    { no: 5, name: '匿名レス88', sv: '5ch', id: '〇〇スレ >>88', st: '進行中', date: '2026-02-08', post: 'また同じこと書いてて草…', snd: '山田 太郎', pv: 'ドコモ', step: 11, k: 'go', ps: '示談了承→振込待ち（11/30）' },
-    { no: 6, name: 'アンチアカウントZ', sv: 'X', id: '@anti_z99', st: '終了', date: '2026-01-19', post: '消えてほしい…', snd: '佐藤 花子', pv: 'ソフトバンク', step: 12, k: 'done', ps: '振込完了（40万円・解決）' },
-    { no: 7, name: '通りすがりB', sv: 'X', id: '@passerby_b', st: '進行中', date: '2026-09-30', post: 'ネットで有名な〇〇って…', snd: '', pv: '', step: 7, k: 'go', ps: '仮処分の申立て中' },
-    { no: 8, name: '匿名レス512', sv: '5ch', id: '〇〇スレ >>512', st: '止まった', date: '2026-04-11', post: '晒しとくわ…', snd: '特定できず', pv: 'VPN', step: 5, k: 'stop', ps: '個人特定不可で停止' },
-    { no: 9, name: '匿名レス95', sv: '5ch', id: '〇〇スレ >>95', st: '進行中', date: '2026-02-09', post: '前にも書いたけど…', snd: '山田 太郎', pv: 'ドコモ', step: 10, k: 'go', ps: '示談交渉中' },
-    { no: 10, name: 'くちわるガール', sv: 'X', id: '@kuchiwaru_g', st: '準備中', date: '2026-10-21', post: 'あの人ほんと最悪…', snd: '', pv: '', step: 2, k: 'go', ps: '弁護士が申立書を作成中' },
-    { no: 11, name: '匿名レス702', sv: '5ch', id: '〇〇スレ >>702', st: '準備中', date: '2026-11-02', post: '特定してやろうか…', snd: '', pv: '', step: 1, k: 'go', ps: '証拠を整理中（提出前）' },
+    {
+      no: 1, name: 'サンプル太郎', sv: 'X', id: '@sample_user01', st: '依頼者待ち', date: '2026-03-14',
+      post: 'A・Bの件、まだ許せません…', snd: '', pv: '', step: 3, k: 'warn',
+      ps: '私の書類発送待ち（期限あと2日）',
+      reason: '名誉毀損',
+      nextLabel: '期限 - 訴訟委任状の署名・返送',
+      nextDate: '11/21（金）',
+      milestones: {
+        1: { date: '3/14' },
+        2: { date: '3/20' },
+        3: { date: '11/19', memo: '訴訟委任状の印刷・署名押印・スキャン返送待ち' }
+      }
+    },
+    {
+      no: 2, name: '例のアカウント', sv: 'X', id: '@example_acc', st: '進行中', date: '2026-05-02',
+      post: '〇〇はいつも嘘ばかり…', snd: '', pv: '朝日ネット', step: 8, k: 'go',
+      ps: 'X側のIP開示待ち（次回期日 11/26）',
+      reason: '名誉毀損・プライバシー侵害',
+      nextLabel: '次回期日 - X側IP開示',
+      nextDate: '11/26（木）',
+      milestones: {
+        1: { date: '5/2' }, 2: { date: '5/18' }, 3: { date: '5/25' }, 4: { date: '6/10' },
+        5: { date: '7/15' }, 6: { date: '8/28' }, 7: { date: '10/20' },
+        8: { date: '11/15', memo: '経由プロバイダ候補：朝日ネット。Xの回答書を確認中' }
+      }
+    },
+    {
+      no: 3, name: 'しつこい人A', sv: '5ch', id: '〇〇スレ >>345', st: '準備中', date: '2026-06-21',
+      post: 'あいつの住所知ってる人いる？…', snd: '', pv: 'オプテージ', step: 2, k: 'go',
+      ps: '弁護士が申立て準備中',
+      reason: '名誉感情侵害・プライバシー侵害',
+      milestones: {
+        1: { date: '6/21' },
+        2: { date: '7/2', memo: '開示可能性ありと判断。担当弁護士が申立方針を整理中（経由：オプテージ）' }
+      }
+    },
+    {
+      no: 4, name: 'ダミー次郎', sv: 'X', id: '@dummy_jiro', st: '依頼者待ち', date: '2026-08-10',
+      post: '頭おかしいんじゃないの…',
+      fullPost: '〇〇の経歴は全部嘘で犯罪歴もある。こいつのファンも詐欺グループと変わらんわ。店行くだけでもリスク。拡散希望。',
+      snd: '', pv: 'ソフトバンク', step: 8, k: 'warn',
+      ps: 'Xの回答書が届いた（結果記録待ち）',
+      reason: '名誉毀損・侮辱・名誉感情侵害',
+      nextLabel: '次回期日 - X側IP開示 口頭弁論',
+      nextDate: '12/02（水）13:30',
+      milestones: {
+        1: { date: '8/10' }, 2: { date: '9/11' }, 3: { date: '9/18' }, 4: { date: '10/05' },
+        5: { date: '10/20' }, 6: { date: '11/04' }, 7: { date: '11/12' },
+        8: { date: '11/28', memo: 'ソフトバンク（見込）へのログ保存要請を準備中・X回答書の確認待ち' }
+      }
+    },
+    {
+      no: 5, name: '匿名レス88', sv: '5ch', id: '〇〇スレ >>88', st: '進行中', date: '2026-02-08',
+      post: 'また同じこと書いてて草…', snd: '山田 太郎', pv: 'ドコモ', step: 11, k: 'go',
+      ps: '示談了承→振込待ち（11/30）',
+      reason: '名誉毀損・侮辱',
+      nextLabel: '振込予定 - 合意示談金 30万円',
+      nextDate: '12/10（木）',
+      milestones: {
+        1: { date: '2/8' }, 2: { date: '2/18' }, 3: { date: '2/26' }, 4: { date: '3/10' },
+        5: { date: '4/15' }, 6: { date: '5/20' }, 7: { date: '6/12' }, 8: { date: '7/01' },
+        9: { date: '8/18' }, 10: { date: '9/10' },
+        11: { date: '11/15', memo: '発信者：山田 太郎（ドコモ）。合意示談金30万円の振込待ち' }
+      }
+    },
+    {
+      no: 6, name: 'アンチアカウントZ', sv: 'X', id: '@anti_z99', st: '終了', date: '2026-01-19',
+      post: '消えてほしい…', snd: '佐藤 花子', pv: 'ソフトバンク', step: 12, k: 'done',
+      ps: '振込完了（40万円・解決）',
+      reason: '名誉毀損・侮辱',
+      milestones: {
+        1: { date: '1/19' }, 2: { date: '1/28' }, 3: { date: '2/05' }, 4: { date: '2/18' },
+        5: { date: '3/05' }, 6: { date: '4/02' }, 7: { date: '4/24' }, 8: { date: '5/14' },
+        9: { date: '6/30' }, 10: { date: '8/12' }, 11: { date: '9/25' },
+        12: { date: '10/20', memo: '発信者：佐藤 花子（ソフトバンク）。示談金40万円の着金を確認済' }
+      }
+    },
+    {
+      no: 7, name: '通りすがりB', sv: 'X', id: '@passerby_b', st: '進行中', date: '2026-09-30',
+      post: 'ネットで有名な〇〇って…', snd: '', pv: '', step: 7, k: 'go',
+      ps: '仮処分の申立て中',
+      reason: '名誉感情侵害',
+      milestones: {
+        1: { date: '9/30' }, 2: { date: '10/08' }, 3: { date: '10/15' }, 4: { date: '10/24' },
+        5: { date: '11/05' }, 6: { date: '11/18' },
+        7: { date: '11/26', memo: '裁判所にて仮処分・ウェブ期日の審理進行中' }
+      }
+    },
+    {
+      no: 8, name: '匿名レス512', sv: '5ch', id: '〇〇スレ >>512', st: '止まった', date: '2026-04-11',
+      post: '晒しとくわ…', snd: '特定できず', pv: 'VPN', step: 5, k: 'stop',
+      ps: '個人特定不可で停止',
+      reason: 'プライバシー侵害',
+      milestones: {
+        1: { date: '4/11' }, 2: { date: '4/24' }, 3: { date: '5/01' }, 4: { date: '5/20' },
+        5: { date: '6/10', memo: 'VPN経由・通信ログ保存期間切れのため個人特定不可で手続停止' }
+      }
+    },
+    {
+      no: 9, name: '匿名レス95', sv: '5ch', id: '〇〇スレ >>95', st: '進行中', date: '2026-02-09',
+      post: '前にも書いたけど…', snd: '山田 太郎', pv: 'ドコモ', step: 10, k: 'go',
+      ps: '示談交渉中',
+      reason: '名誉毀損',
+      milestones: {
+        1: { date: '2/9' }, 2: { date: '2/19' }, 3: { date: '2/27' }, 4: { date: '3/12' },
+        5: { date: '4/15' }, 6: { date: '5/22' }, 7: { date: '6/18' }, 8: { date: '7/05' },
+        9: { date: '8/20' },
+        10: { date: '10/14', memo: '発信者：山田 太郎（ドコモ）。内容証明送付済・示談条件を調整中' }
+      }
+    },
+    {
+      no: 10, name: 'くちわるガール', sv: 'X', id: '@kuchiwaru_g', st: '準備中', date: '2026-10-21',
+      post: 'あの人ほんと最悪…', snd: '', pv: '', step: 2, k: 'go',
+      ps: '弁護士が申立書を作成中',
+      reason: '名誉感情侵害・侮辱',
+      milestones: {
+        1: { date: '10/21' },
+        2: { date: '11/04', memo: '権利侵害の主張整理・申立書ドラフトを作成中' }
+      }
+    },
+    {
+      no: 11, name: '匿名レス702', sv: '5ch', id: '〇〇スレ >>702', st: '準備中', date: '2026-11-02',
+      post: '特定してやろうか…', snd: '', pv: '', step: 1, k: 'go',
+      ps: '証拠を整理中（提出前）',
+      reason: '脅迫・名誉毀損',
+      nextLabel: '期限 - 陳述書に署名',
+      nextDate: '11/28（土）',
+      milestones: {
+        1: { date: '11/2', memo: '投稿証拠の整理・陳述書の準備を進行中' }
+      }
+    },
   ];
 
   // localStorageに保存された追加案件を復元
@@ -613,6 +914,26 @@ function initCasesView() {
     const saved = JSON.parse(localStorage.getItem('kaiji_added_cases_v1') || '[]');
     if (Array.isArray(saved)) saved.forEach(item => { if (!D.some(x => x.no === item.no)) D.unshift(item); });
   } catch {}
+
+  // localStorageに保存された案件別の進捗更新を復元
+  (function restoreCaseProgress() {
+    const store = loadCaseProgressStore();
+    D.forEach(item => {
+      const rec = store[String(item.no)];
+      if (!rec) return;
+      if (typeof rec.step === 'number') item.step = rec.step;
+      if (rec.st) item.st = rec.st;
+      if (rec.k) item.k = rec.k;
+      if (rec.ps) item.ps = rec.ps;
+      if (rec.nextDate !== undefined) item.nextDate = rec.nextDate;
+      if (rec.nextLabel !== undefined) item.nextLabel = rec.nextLabel;
+      if (rec.milestones && typeof rec.milestones === 'object') {
+        item.milestones = Object.assign({}, item.milestones || {}, rec.milestones);
+      }
+    });
+  })();
+
+  let currentDetailCase = D.find(x => x.no === 4) || D[0];
 
   const pad = n => '#' + String(n).padStart(2, '0');
   const ICON = { warn: '● ', go: '→ ', done: '✓ ', stop: '■ ' };
@@ -677,17 +998,22 @@ function initCasesView() {
 
   function populatePostDetail(d) {
     if (!d) return;
+    currentDetailCase = d;
     const av = $('kd-avatar');
     const sav = $('kd-shot-avatar');
     const avInner = d.avatar
       ? `<img src="${d.avatar}" alt="${d.name}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.remove()">`
       : d.name[0];
+    const postNo = d.statusId ? d.statusId.slice(-8) : `200810${String(d.no).padStart(2, '0')}`;
+    const fullUrl = d.url || (d.sv === '5ch'
+      ? `https://5ch.net/test/read.cgi/thread/${postNo}`
+      : `https://x.com/${(d.id || '').replace(/^@/, '')}/status/${postNo}`);
     if (av) av.innerHTML = avInner;
     if (sav) sav.innerHTML = avInner;
     if ($('kd-name')) $('kd-name').textContent = d.name;
     if ($('kd-handle')) $('kd-handle').textContent = `${d.sv}: ${d.id}`;
-    if ($('kd-meta-ids')) $('kd-meta-ids').textContent = d.userId ? `ID: ${d.userId} ・ 案件${pad(d.no)}` : `発信者No. 200800${d.no} ・ 投稿No. 2008100${d.no}`;
-    if ($('kd-url')) $('kd-url').textContent = d.url || `https://x.com/${(d.id || '').replace(/^@/, '')}/status/1846...`;
+    if ($('kd-meta-ids')) $('kd-meta-ids').textContent = d.userId ? `ID: ${d.userId} ・ 案件${pad(d.no)}` : `発信者No. 20080${String(d.no).padStart(2, '0')} ・ 投稿No. ${postNo}`;
+    if ($('kd-url')) $('kd-url').textContent = fullUrl;
     if ($('kd-shot-name')) $('kd-shot-name').textContent = d.name;
     if ($('kd-shot-handle')) $('kd-shot-handle').textContent = d.id;
     if ($('kd-shot-text')) $('kd-shot-text').textContent = d.fullPost || d.post;
@@ -708,7 +1034,31 @@ function initCasesView() {
     if ($('kd-shot-stats')) $('kd-shot-stats').innerHTML = `<span>💬 ${d.replies ?? 14}</span><span>🔁 ${d.retweets ?? 42}</span><span>❤️ ${d.likes ?? 128}</span><span>🔖 ${d.bookmarks ?? 19}</span>`;
     if ($('kd-captured-at')) $('kd-captured-at').textContent = `保全日時: ${d.capturedAt || d.date + ' 21:18:24 JST'}`;
     if ($('kd-sha256')) $('kd-sha256').textContent = `SHA-256: ${d.sha256 || '8f4a3c10b7e289...d9a04ef12'}`;
-    renderAddedProgressTimeline();
+
+    // 投稿情報テーブルも案件実態に同期
+    if ($('kd-info-no')) $('kd-info-no').textContent = postNo;
+    if ($('kd-info-date')) $('kd-info-date').textContent = d.timeLabel || String(d.date || '').replace(/-/g, '/');
+    if ($('kd-info-reason')) $('kd-info-reason').textContent = d.reason || '名誉毀損・侮辱';
+    if ($('kd-info-ps')) $('kd-info-ps').textContent = d.ps || '';
+    if ($('kd-info-file')) $('kd-info-file').textContent = `証拠_${postNo}.png`;
+    if ($('kd-info-url')) $('kd-info-url').textContent = fullUrl.replace(/^https?:\/\//, '');
+    const stateEl = $('kd-info-state');
+    if (stateEl) {
+      const isDone = d.k === 'done' || d.st === '終了' || Number(d.step) >= 12;
+      const isStop = d.k === 'stop' || d.st === '止まった';
+      stateEl.textContent = isDone ? '解決済' : isStop ? '停止' : (d.st || '未解決');
+      stateEl.style.background = isDone
+        ? 'rgba(36,112,79,0.14)'
+        : isStop
+          ? 'rgba(90,78,82,0.14)'
+          : 'rgba(194,67,42,0.12)';
+      stateEl.style.color = isDone ? '#24704F' : isStop ? '#5A4E52' : '#C2432A';
+    }
+
+    if (window.AkashiEngine && typeof window.AkashiEngine.applyDisclosureLimitToDetail === 'function') {
+      window.AkashiEngine.applyDisclosureLimitToDetail(d);
+    }
+    renderCaseProgressTimeline(d);
   }
 
   function renderList() {
@@ -743,6 +1093,71 @@ function initCasesView() {
   }
 
   window.__casesApi = {
+    getCases() {
+      return D;
+    },
+    getCurrentCase() {
+      return currentDetailCase;
+    },
+    openCaseByNo(no) {
+      const d = D.find(x => x.no === Number(no));
+      if (!d) return;
+      populatePostDetail(d);
+      switchView('view-post-detail', true);
+      switchKarteTab('post');
+    },
+    applyProgressUpdate(caseNo, { stepVal, dateLabel, memo, next }) {
+      const d = D.find(x => x.no === Number(caseNo));
+      if (!d) return '';
+      if (!d.milestones) d.milestones = {};
+
+      let label = '';
+      if (stepVal === 'stop') {
+        d.st = '止まった';
+        d.k = 'stop';
+        d.ps = memo ? `手続停止（${memo.slice(0, 20)}）` : '手続停止・見送り';
+        d.nextDate = '';
+        d.nextLabel = '';
+        d.milestones[d.step || 1] = { date: dateLabel, memo: memo || '手続停止・見送りとして記録' };
+        label = '手続停止・見送り';
+      } else {
+        const stepNum = Math.max(1, Math.min(12, Number(stepVal) || d.step || 1));
+        const meta = CASE_PROGRESS_STEPS[stepNum - 1] || CASE_PROGRESS_STEPS[0];
+        d.step = stepNum;
+        d.st = meta.defaultSt;
+        d.k = meta.defaultK;
+        d.ps = meta.title + (next ? `（次回 ${next}）` : '');
+        d.milestones[stepNum] = { date: dateLabel, memo: memo || '' };
+        if (next) {
+          d.nextLabel = '次回期日・予定';
+          d.nextDate = next;
+        } else if (stepNum >= 12) {
+          d.nextDate = '';
+          d.nextLabel = '';
+        }
+        label = `Step ${String(stepNum).padStart(2, '0')}：${meta.title}`;
+      }
+
+      const store = loadCaseProgressStore();
+      store[String(d.no)] = {
+        step: d.step,
+        st: d.st,
+        k: d.k,
+        ps: d.ps,
+        nextDate: d.nextDate || '',
+        nextLabel: d.nextLabel || '',
+        milestones: d.milestones,
+        updatedAt: Date.now()
+      };
+      saveCaseProgressStore(store);
+
+      renderList();
+      populatePostDetail(d);
+      if (typeof window.__refreshUndisclosedAiStudio === 'function') {
+        window.__refreshUndisclosedAiStudio();
+      }
+      return label;
+    },
     addFromCapture(res) {
       const m = res.meta || {};
       const nextNo = Math.max(...D.map(x => x.no), 0) + 1;
@@ -772,7 +1187,11 @@ function initCasesView() {
         pv: '',
         step: 1,
         k: 'warn',
-        ps: '魚拓保全済・弁護士へ共有待ち'
+        ps: '魚拓保全済・弁護士へ共有待ち',
+        reason: '確認中',
+        milestones: {
+          1: { date: formatShortDateLabel(m.date || new Date().toISOString().slice(0, 10)), memo: 'URLから魚拓を保全済。弁護士への共有待ち' }
+        }
       };
       D.unshift(item);
       try {
@@ -793,6 +1212,7 @@ function initCasesView() {
   renderChips();
   renderMenus();
   renderList();
+  populatePostDetail(currentDetailCase);
 }
 
 /* ============================================================
@@ -896,33 +1316,149 @@ function initBallsAndTasks() {
     ['org', '🗂️', '関係整理']
   ];
 
-  const makeFig = (idPrefix, main, dark, flip, extra) => `<defs><linearGradient id="${idPrefix}g${flip}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-    <g transform="${flip ? 'translate(100 0) scale(-1 1)' : ''}">
-    <ellipse cx="50" cy="130" rx="30" ry="4" fill="rgba(80,40,40,.12)"/>
-    <rect x="34" y="104" width="12" height="26" rx="6" fill="${dark}"/><rect x="54" y="104" width="12" height="26" rx="6" fill="${dark}"/>
-    <path d="M30 74 Q20 84 18 96" stroke="${dark}" stroke-width="11" stroke-linecap="round" fill="none"/>
-    <rect x="26" y="56" width="48" height="58" rx="22" fill="url(#${idPrefix}g${flip})"/>
-    <path d="M70 72 Q86 76 92 66" stroke="${main}" stroke-width="11" stroke-linecap="round" fill="none"/>
-    ${extra}
-    <circle cx="50" cy="32" r="25" fill="url(#${idPrefix}g${flip})"/>
-    <ellipse cx="44" cy="24" rx="9" ry="5" fill="rgba(255,255,255,.35)"/>
-    <ellipse cx="54" cy="33" rx="4.2" ry="5.2" fill="#fff"/><ellipse cx="67" cy="33" rx="4.2" ry="5.2" fill="#fff"/>
-    <circle cx="55.5" cy="34" r="2.3" fill="#2A2530"/><circle cx="68.5" cy="34" r="2.3" fill="#2A2530"/>
-    <path d="M57 43 Q61 47 66 43" stroke="#2A2530" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <ellipse cx="49" cy="41" rx="4" ry="2.4" fill="rgba(255,255,255,.35)"/>
+  // ひよこ（依頼者・左配置・右向き）
+  const makeChickFig = (idPrefix) => `<defs>
+      <radialGradient id="${idPrefix}ckBody" cx="38%" cy="32%" r="70%">
+        <stop offset="0%" stop-color="#FFF29B"/>
+        <stop offset="55%" stop-color="#FFD23F"/>
+        <stop offset="100%" stop-color="#F2A41E"/>
+      </radialGradient>
+      <linearGradient id="${idPrefix}ckWing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFE675"/>
+        <stop offset="100%" stop-color="#EFA01B"/>
+      </linearGradient>
+    </defs>
+    <g class="sr-bird sr-chick">
+      <ellipse cx="48" cy="128" rx="25" ry="4.2" fill="rgba(80,40,40,.12)"/>
+      <!-- あし -->
+      <path d="M40 111 L38 123 M38 123 L32 126 M38 123 L39 127 M38 123 L44 126" stroke="#E5731D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M56 111 L58 123 M58 123 L52 126 M58 123 L59 127 M58 123 L64 125" stroke="#E5731D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <!-- しっぽのぴょこ羽 -->
+      <path d="M23 94 Q13 88 17 81 Q23 84 26 89 Z" fill="#F4AA24" stroke="#D48B17" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- 前に差し出す羽（投げる側） -->
+      <g class="sr-wing-front">
+        <path d="M67 84 Q81 77 86 84 Q83 94 69 96 Z" fill="url(#${idPrefix}ckWing)" stroke="#D48B17" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+      <!-- 頭のぴょこ毛 -->
+      <path d="M44 43 Q39 32 46 34 Q49 37 49 42" fill="#FFD64B" stroke="#D48B17" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M49 42 Q52 30 58 35 Q58 39 54 43" fill="#FFE46E" stroke="#D48B17" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- ぷっくり胴体＆頭 -->
+      <path d="M49 41 C63 41, 73 50, 72 64 C71 70, 70 73, 73 79 C78 88, 76 105, 65 112 C56 117, 39 117, 30 111 C20 104, 19 88, 26 78 C29 73, 28 70, 27 64 C26 50, 35 41, 49 41 Z" fill="url(#${idPrefix}ckBody)" stroke="#D48B17" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- おなかのふわっとハイライト -->
+      <ellipse cx="55" cy="98" rx="13" ry="11.5" fill="#FFF8D6" opacity="0.68"/>
+      <ellipse cx="41" cy="52" rx="8" ry="4.2" transform="rotate(-18 41 52)" fill="rgba(255,255,255,.55)"/>
+      <!-- 側面の羽 -->
+      <g class="sr-wing">
+        <path d="M37 83 Q25 94 36 104 Q48 105 51 95 Q50 85 37 83 Z" fill="url(#${idPrefix}ckWing)" stroke="#D48B17" stroke-width="1.3" stroke-linejoin="round"/>
+      </g>
+      <!-- くちばし（右向き） -->
+      <path d="M67 62 Q76 61 81 65.5 Q75 69.5 67 68.5 Z" fill="#F58220" stroke="#C95F0E" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M67 68.5 Q72 71.5 76.5 68.8 Q72 68 67 68.5 Z" fill="#DE6912"/>
+      <!-- つぶらな目（右向き3/4） -->
+      <circle cx="51" cy="60" r="4.1" fill="#3B3054"/>
+      <circle cx="49.7" cy="58.6" r="1.4" fill="#FFFFFF"/>
+      <circle cx="63.5" cy="60" r="3.9" fill="#3B3054"/>
+      <circle cx="62.3" cy="58.6" r="1.3" fill="#FFFFFF"/>
+      <!-- ほっぺ -->
+      <ellipse cx="45.5" cy="67" rx="4.2" ry="2.3" fill="#FF8A75" opacity="0.55"/>
+      <ellipse cx="67.5" cy="67" rx="3.2" ry="2" fill="#FF8A75" opacity="0.45"/>
     </g>`;
+
+  // 鶏（弁護士・右配置・左向き）
+  const makeChickenFig = (idPrefix) => `<defs>
+      <radialGradient id="${idPrefix}chBody" cx="55%" cy="30%" r="72%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="68%" stop-color="#F7F2EC"/>
+        <stop offset="100%" stop-color="#E7DDD4"/>
+      </radialGradient>
+      <linearGradient id="${idPrefix}chWing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#EAE0D7"/>
+      </linearGradient>
+      <linearGradient id="${idPrefix}chComb" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E45740"/>
+        <stop offset="100%" stop-color="#C2432A"/>
+      </linearGradient>
+      <linearGradient id="${idPrefix}chTie" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#534673"/>
+        <stop offset="100%" stop-color="#3B3054"/>
+      </linearGradient>
+    </defs>
+    <g class="sr-bird sr-chicken">
+      <ellipse cx="52" cy="128" rx="29" ry="4.5" fill="rgba(80,40,40,.12)"/>
+      <!-- あし -->
+      <path d="M43 108 L41 123 M41 123 L34 126 M41 123 L41 127 M41 123 L47 126" stroke="#E0781B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M61 108 L63 123 M63 123 L56 126 M63 123 L63 127 M63 123 L70 125" stroke="#E0781B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <!-- 尾羽（右側・後ろ） -->
+      <path d="M73 79 Q88 55 94 64 Q91 74 78 85 Z" fill="url(#${idPrefix}chWing)" stroke="#C4B6AC" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M75 84 Q92 69 95 79 Q89 87 77 92 Z" fill="url(#${idPrefix}chWing)" stroke="#C4B6AC" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M73 90 Q87 83 89 92 Q83 97 71 96 Z" fill="#EFE6DE" stroke="#C4B6AC" stroke-width="1.3" stroke-linejoin="round"/>
+      <!-- 前に差し出す羽（左向き・受け取り側） -->
+      <g class="sr-wing-front">
+        <path d="M31 73 Q15 67 12 76 Q15 86 29 86 Z" fill="url(#${idPrefix}chWing)" stroke="#C4B6AC" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+      <!-- 赤いとさか -->
+      <path d="M35 27 C32 15, 42 11, 46 20 C48 9, 59 9, 59 20 C65 13, 72 19, 65 29 Q50 32 35 27 Z" fill="url(#${idPrefix}chComb)" stroke="#A6321D" stroke-width="1.2" stroke-linejoin="round"/>
+      <!-- 堂々とした白い体＆頭 -->
+      <path d="M49 24 C62 24, 69 33, 68 46 C68 53, 71 58, 76 68 C82 81, 80 101, 69 109 C60 115, 42 115, 33 108 C23 100, 22 80, 28 65 C31 58, 30 53, 30 45 C29 33, 36 24, 49 24 Z" fill="url(#${idPrefix}chBody)" stroke="#C4B6AC" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- くちばし（左向き） -->
+      <path d="M31 41 Q20 40 14 45.5 Q21 49.5 31 48.5 Z" fill="#F58D24" stroke="#C96510" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M31 48.5 Q24 51.5 19.5 48.8 Q25 47.8 31 48.5 Z" fill="#DC6D14"/>
+      <!-- 赤い肉垂（にくすい） -->
+      <path d="M29 49.5 C25 54.5, 26 60.5, 30 60.5 C34 60.5, 35 54.5, 32 49.5 Z" fill="url(#${idPrefix}chComb)" stroke="#A6321D" stroke-width="1.1"/>
+      <!-- 弁護士ネクタイ＆ひまわりバッジ -->
+      <path d="M36 62 L43 69 L50 62" fill="none" stroke="#D1C4BA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M43 66 L39 73 L43 91 L47 73 Z" fill="url(#${idPrefix}chTie)"/>
+      <polygon points="40,64 46,64 45,68 41,68" fill="#3B3054"/>
+      <circle cx="54.5" cy="74" r="4.5" fill="#E6B43A" stroke="#FFFFFF" stroke-width="1.2"/>
+      <circle cx="54.5" cy="74" r="1.8" fill="#B67712"/>
+      <!-- 側面の羽 -->
+      <g class="sr-wing">
+        <path d="M60 72 Q75 75 74 91 Q68 102 57 97 Q52 88 60 72 Z" fill="url(#${idPrefix}chWing)" stroke="#C4B6AC" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>
+      <!-- 落ち着いた弁護士の目＆やさしい丸メガネ（左向き3/4） -->
+      <circle cx="37.5" cy="40" r="2.8" fill="#3B3054"/>
+      <circle cx="36.6" cy="39" r="0.95" fill="#FFFFFF"/>
+      <circle cx="49.5" cy="40" r="3.0" fill="#3B3054"/>
+      <circle cx="48.5" cy="39" r="1.0" fill="#FFFFFF"/>
+      <ellipse cx="37.5" cy="40.2" rx="5.2" ry="4.5" fill="none" stroke="#8C735B" stroke-width="1.05"/>
+      <ellipse cx="49.5" cy="40.2" rx="5.2" ry="4.5" fill="none" stroke="#8C735B" stroke-width="1.05"/>
+      <path d="M42.7 39.8 Q43.5 39.1 44.3 39.8" fill="none" stroke="#8C735B" stroke-width="1.05" stroke-linecap="round"/>
+      <line x1="54.7" y1="39.8" x2="61.5" y2="38.2" stroke="#8C735B" stroke-width="1.0" stroke-linecap="round"/>
+      <!-- やさしいほっぺ -->
+      <ellipse cx="55.5" cy="48" rx="3.8" ry="2.1" fill="#F29B8B" opacity="0.48"/>
+    </g>`;
+
+  // ボールが実際に放物線を描いて行き来する受け渡しモーション
+  const makeArcHtml = () => `<div class="sr-arc-stage">
+      <svg class="sr-arc-svg" viewBox="0 0 116 52" overflow="visible" aria-hidden="true">
+        <path d="M6 44 Q58 -20 110 44" fill="none" stroke="#D5C8CF" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+        <path d="M104 38 L110 44 L102 45" fill="none" stroke="#D5C8CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+        <path d="M12 38 L6 44 L14 45" fill="none" stroke="#D5C8CF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+      </svg>
+      <div class="sr-arc-ball-x" aria-hidden="true">
+        <div class="sr-arc-ball-y">
+          <span class="sr-ball sr-arc-ball"></span>
+        </div>
+      </div>
+    </div>
+    <div class="sr-arc-lbl">ボール＝<br>次に動く人</div>`;
 
   const courts = [
     { prefix: 'hm', court: document.getElementById('home-court'), blist: document.getElementById('home-blist'), softPass: false },
     { prefix: 'tk', court: document.getElementById('task-court'), blist: document.getElementById('task-blist'), softPass: true }
-  ].filter(c => c.court && c.blist);
+  ].filter(c => c.court);
 
   let sel = 'me';
 
-  // 人型SVGを描画
+  // ひよこ（依頼者）＆鶏（弁護士）SVGとボール受け渡しモーションを描画
   courts.forEach(({ prefix, court }) => {
-    court.querySelector('.sr-side.me .sr-fig').innerHTML = makeFig(prefix, '#DC6A53', '#C2432A', 0, '');
-    court.querySelector('.sr-side.law .sr-fig').innerHTML = makeFig(prefix, '#8C8288', '#5A5056', 1, '<path d="M50 58 L45 66 L50 86 L55 66 Z" fill="#3E3538"/><circle cx="62" cy="70" r="4" fill="#D4A373" stroke="#fff" stroke-width="1"/>');
+    const meFig = court.querySelector('.sr-side.me .sr-fig');
+    const lawFig = court.querySelector('.sr-side.law .sr-fig');
+    const arcEl = court.querySelector('.sr-arc');
+    if (meFig) meFig.innerHTML = makeChickFig(prefix);
+    if (lawFig) lawFig.innerHTML = makeChickenFig(prefix);
+    if (arcEl) arcEl.innerHTML = makeArcHtml();
 
     // サイド切替
     court.querySelectorAll('.sr-side').forEach(s => {
@@ -934,15 +1470,18 @@ function initBallsAndTasks() {
       if (!e.target.classList.contains('sr-ball')) return;
       e.preventDefault();
       e.stopPropagation();
-      const mine = B.filter(b => b.o === 'me');
+      const mine = B.filter(b => b.o === 'me' && !b._flying);
       if (!mine.length) return;
       const target = mine.find(b => !b.st.every(z => z[2])) || mine[0];
       const cr = court.getBoundingClientRect(), law = court.querySelector('.sr-side.law');
+      const startX = e.clientX, startY = e.clientY;
+      let moved = false;
       const g = document.createElement('span');
       g.className = 'sr-ball sr-ghost';
       court.appendChild(g);
       e.target.style.visibility = 'hidden';
       const mv = ev => {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) moved = true;
         g.style.left = (ev.clientX - cr.left) + 'px';
         g.style.top = (ev.clientY - cr.top) + 'px';
         const r = law.getBoundingClientRect();
@@ -956,7 +1495,8 @@ function initBallsAndTasks() {
         e.target.style.visibility = '';
         const hit = law.classList.contains('drop');
         law.classList.remove('drop');
-        if (hit) { window.__skipClick = Date.now(); tryPass(court, target.no); }
+        if (moved || hit) window.__skipClick = Date.now();
+        if (hit) tryPass(court, target.no);
       };
       addEventListener('pointermove', mv);
       addEventListener('pointerup', up);
@@ -987,35 +1527,94 @@ function initBallsAndTasks() {
 
   function tryPass(court, no) {
     const b = B.find(x => x.no === no);
+    if (!b || b.o !== 'me' || b._flying) return;
     if (b.st && !b.st.every(z => z[2])) showPop(court, no);
     else throwBall(court, no);
   }
 
   function throwBall(court, no) {
     const b = B.find(x => x.no === no);
+    if (!b || b.o !== 'me' || b._flying) return;
     const cr = court.getBoundingClientRect();
-    const from = court.querySelector('.sr-side.me .sr-pile').getBoundingClientRect();
-    const to = court.querySelector('.sr-side.law .sr-pile').getBoundingClientRect();
-    b.o = 'law';
+    const meSide = court.querySelector('.sr-side.me');
+    const lawSide = court.querySelector('.sr-side.law');
+    const fromPile = meSide.querySelector('.sr-pile');
+    const toPile = lawSide.querySelector('.sr-pile');
+    const fromBalls = fromPile.querySelectorAll('.sr-ball');
+    const fromRect = (fromBalls.length ? fromBalls[fromBalls.length - 1] : fromPile).getBoundingClientRect();
+    const toBalls = toPile.querySelectorAll('.sr-ball');
+    const toRect = (toBalls.length ? toBalls[toBalls.length - 1] : toPile).getBoundingClientRect();
+
+    // 飛行開始：ひよこの手元から離れ、着弾時に鶏側へ反映
+    b._flying = true;
     renderAll();
+
+    court.classList.add('is-throwing');
+    meSide.classList.remove('is-toss');
+    void meSide.offsetWidth;
+    meSide.classList.add('is-toss');
+
     const f = document.createElement('span');
     f.className = 'sr-ball sr-fly';
     court.appendChild(f);
-    const x0 = from.left - cr.left + 12, y0 = from.top - cr.top, x1 = to.left - cr.left + 12, y1 = to.top - cr.top, t0 = performance.now(), D = 700;
+
+    const x0 = fromRect.left - cr.left + fromRect.width / 2 - 7.5;
+    const y0 = fromRect.top - cr.top + fromRect.height / 2 - 7.5;
+    const x1 = toRect.left - cr.left + toRect.width / 2 - 7.5;
+    const y1 = toRect.top - cr.top + toRect.height / 2 - 7.5;
+    const arcH = Math.max(84, Math.abs(x1 - x0) * 0.42);
+    const t0 = performance.now();
+    const D = 680;
+    let lastTrail = 0;
+
     (function step(t) {
       const k = Math.min(1, (t - t0) / D);
-      const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - 90 * 4 * k * (1 - k);
+      const x = x0 + (x1 - x0) * k;
+      const y = y0 + (y1 - y0) * k - arcH * 4 * k * (1 - k);
+      const sc = 1 + 0.28 * 4 * k * (1 - k);
       f.style.left = x + 'px';
       f.style.top = y + 'px';
-      if (k < 1) requestAnimationFrame(step); else f.remove();
+      f.style.transform = `scale(${sc.toFixed(3)}) rotate(${(k * 360).toFixed(1)}deg)`;
+
+      // 飛行中の軌跡ドット
+      if (k > 0.08 && k < 0.92 && t - lastTrail > 65) {
+        lastTrail = t;
+        const tr = document.createElement('span');
+        tr.className = 'sr-fly-trail';
+        tr.style.left = (x + 4) + 'px';
+        tr.style.top = (y + 4) + 'px';
+        court.appendChild(tr);
+        setTimeout(() => tr.remove(), 340);
+      }
+
+      if (k < 1) {
+        requestAnimationFrame(step);
+      } else {
+        f.remove();
+        b._flying = false;
+        b.o = 'law';
+        renderAll();
+
+        lawSide.classList.remove('is-catch');
+        void lawSide.offsetWidth;
+        lawSide.classList.add('is-catch');
+        const landedBall = lawSide.querySelector('.sr-pile .sr-ball:last-child');
+        if (landedBall) landedBall.classList.add('sr-ball-land');
+
+        setTimeout(() => {
+          meSide.classList.remove('is-toss');
+          lawSide.classList.remove('is-catch');
+          if (!B.some(item => item._flying)) court.classList.remove('is-throwing');
+        }, 420);
+        showToast(`${b.no} のボールを弁護士に渡しました`);
+      }
     })(t0);
-    showToast(`${b.no} のボールを弁護士に渡しました`);
   }
 
   function renderTasksInto(containerId, badgeId, isTaskTab) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    const mine = B.filter(b => b.o === 'me');
+    const mine = B.filter(b => b.o === 'me' && !b._flying);
     const mode = getTaskHideMode();
     const hideDoneManual = mode === '12h' && getHideCompletedFlag();
     const expireMs = mode === '12h' ? 12 * 60 * 60 * 1000 : 10 * 1000;
@@ -1076,12 +1675,13 @@ function initBallsAndTasks() {
     courts.forEach(({ court, blist, softPass }) => {
       ['me', 'law'].forEach(o => {
         const el = court.querySelector('.sr-side.' + o);
-        const n = B.filter(b => b.o === o).length;
+        const n = B.filter(b => b.o === o && !b._flying).length;
         el.querySelector('.sr-pile').innerHTML = '<span class="sr-ball"></span>'.repeat(n);
         el.querySelector('.sr-cnt span').textContent = n;
         el.classList.toggle('sel', o === sel);
       });
-      const L = B.filter(b => b.o === sel);
+      if (!blist) return;
+      const L = B.filter(b => b.o === sel && !b._flying);
       blist.innerHTML = `<div class="sr-bl-cap"><span>${sel === 'me' ? 'あなたが持っているボール' : '弁護士が持っているボール'}（${L.length}）</span><span>${sel === 'me' ? '終わったら「渡す」' : 'あなたは待つだけ'}</span></div>` +
         (L.length ? L.map(b => `<div class="sr-row-item"><span class="sr-ball"></span><div class="sr-tx"><b>${b.t}</b><small>${b.no} ${b.nm} · ${b.d}</small></div>${sel === 'me' ? `<button type="button" class="sr-pass${softPass ? ' soft' : ''}" data-no="${b.no}">渡す</button>` : '<span class="sr-pass wait">待ち</span>'}</div>`).join('') : '<div class="sr-row-item"><div class="sr-tx"><small>いま持っているボールはありません</small></div></div>');
       blist.querySelectorAll('.sr-pass[data-no]').forEach(btn => {
@@ -1746,6 +2346,321 @@ async function syncWithGoogleSheets() {
   }
 }
 
+/* ============================================================
+   6. 未開示・却下案件のAI分析 ＆ 外部AI壁打ちプロンプト生成
+   ============================================================ */
+function collectUndisclosedCasesForStudio() {
+  const baseRejected = [
+    {
+      id: '#08',
+      name: '匿名レス512',
+      handle: '〇〇スレ >>512',
+      media: '5ちゃんねる',
+      postDate: '2026/04/11',
+      status: 'プロバイダ却下',
+      rejectStage: 'provider',
+      rejectReason: '通信ログの保存期間切れ・VPN経由',
+      rightType: 'プライバシー侵害',
+      provider: 'VPN',
+      altPostsCount: 2,
+      memo: '同じ人の新しい投稿2件あり（記録が残っている期間内）',
+    },
+    {
+      id: '#12R',
+      name: 'とおりすがりC',
+      handle: '46785',
+      media: '好き嫌い.com',
+      postDate: '2025/06/28',
+      status: '裁判所却下',
+      rejectStage: 'court',
+      rejectReason: '権利侵害の明白性が弱い（意見・論評の範囲内と判断）',
+      rightType: '名誉感情侵害',
+      provider: 'NTTドコモ',
+      altPostsCount: 3,
+      memo: '同じアカウントの別投稿3件を保存済み',
+    },
+    {
+      id: '#09R',
+      name: '見送り案件A',
+      handle: '@sample_skip_a',
+      media: 'X (Twitter)',
+      postDate: '2026/06/10',
+      status: '弁護士却下',
+      rejectStage: 'lawyer',
+      rejectReason: '権利侵害の明白性が弱い',
+      rightType: '名誉感情',
+      provider: '未判明',
+      altPostsCount: 0,
+      memo: '単体では悪口止まりで名誉毀損に当たりにくいと判断',
+    },
+    {
+      id: '#10R',
+      name: '見送り案件B',
+      handle: '@sample_skip_b',
+      media: 'X (Twitter)',
+      postDate: '2026/07/01',
+      status: '裁判所却下',
+      rejectStage: 'court',
+      rejectReason: '同定可能性（本人特定）が不十分',
+      rightType: '名誉感情',
+      provider: 'ソフトバンク',
+      altPostsCount: 1,
+      memo: '前後のリプライ文脈が添付不足だった可能性',
+    },
+    {
+      id: '#11R',
+      name: '特定不可案件C',
+      handle: '掲示板レス',
+      media: 'その他掲示板',
+      postDate: '2026/08/05',
+      status: 'IP止まり',
+      rejectStage: 'ip',
+      rejectReason: '海外プロバイダ・VPN経由',
+      rightType: 'プライバシー',
+      provider: 'VPN',
+      altPostsCount: 0,
+      memo: 'IP開示まで到達したが海外プロバイダで契約者特定できず',
+    },
+  ];
+
+  // 実際の案件一覧（D）で「止まった」状態の案件を最新状態で取り込み・マージ
+  const liveCases = window.__casesApi && typeof window.__casesApi.getCases === 'function'
+    ? window.__casesApi.getCases()
+    : [];
+  const merged = [];
+  const seenIds = new Set();
+
+  liveCases.forEach(c => {
+    if (c.k !== 'stop' && c.st !== '止まった') return;
+    const id = '#' + String(c.no).padStart(2, '0');
+    seenIds.add(id);
+    const ms = (c.milestones && c.milestones[c.step]) || {};
+    const reasonText = ms.memo || c.ps || '手続停止・見送り';
+    let stage = 'lawyer';
+    if (/vpn|海外|wi-?fi|ip止まり/i.test(reasonText + ' ' + (c.pv || ''))) stage = 'ip';
+    else if (/プロバイダ|ログ|保存期間/.test(reasonText)) stage = 'provider';
+    else if (/裁判所|仮処分|却下/.test(reasonText)) stage = 'court';
+    const baseMatch = baseRejected.find(b => b.id === id);
+    merged.push({
+      id,
+      name: c.name,
+      handle: c.id || '',
+      media: c.sv === 'X' ? 'X (Twitter)' : c.sv === '5ch' ? '5ちゃんねる' : (c.sv || 'その他'),
+      postDate: String(c.date || '').replace(/-/g, '/'),
+      status: c.ps || '手続停止',
+      rejectStage: baseMatch ? baseMatch.rejectStage : stage,
+      rejectReason: reasonText,
+      rightType: c.reason || '確認中',
+      provider: c.pv || '未判明',
+      altPostsCount: baseMatch ? baseMatch.altPostsCount : 0,
+      memo: baseMatch ? baseMatch.memo : (ms.memo || ''),
+    });
+  });
+
+  baseRejected.forEach(b => {
+    if (!seenIds.has(b.id)) merged.push(b);
+  });
+
+  return merged;
+}
+
+function initUndisclosedAiStudio() {
+  const scopeSel = document.getElementById('ai-scope-select');
+  const chipsWrap = document.getElementById('ai-goal-chips');
+  const actionsWrap = document.getElementById('ai-quick-actions');
+  const outArea = document.getElementById('ai-prompt-output');
+  const charsEl = document.getElementById('ai-prompt-chars');
+  const anonChk = document.getElementById('ai-anonymize-chk');
+  const noteInp = document.getElementById('ai-user-note');
+  if (!scopeSel || !chipsWrap || !actionsWrap || !outArea || !window.AkashiEngine) return;
+
+  const engine = window.AkashiEngine;
+  let currentGoal = 'next_win';
+  let currentScope = 'all';
+
+  function renderScopeOptions() {
+    const list = collectUndisclosedCasesForStudio();
+    const prev = currentScope;
+    const stageLabels = engine.REJECT_STAGE_LABELS || {};
+    scopeSel.innerHTML =
+      `<option value="all">未開示すべてを横断分析（${list.length}件）</option>` +
+      list.map(c => {
+        const stLbl = stageLabels[c.rejectStage] || c.status;
+        return `<option value="${escapeHtmlSafe(c.id)}">${escapeHtmlSafe(c.id)} ${escapeHtmlSafe(c.name)}（${escapeHtmlSafe(stLbl)}）</option>`;
+      }).join('');
+    if ([...scopeSel.options].some(o => o.value === prev)) {
+      scopeSel.value = prev;
+    } else {
+      currentScope = 'all';
+      scopeSel.value = 'all';
+    }
+  }
+
+  function renderGoalChips() {
+    const presets = engine.AI_PROMPT_PRESETS || [];
+    chipsWrap.innerHTML = presets.map(p =>
+      `<button type="button" class="hv2-studio-chip${p.id === currentGoal ? ' on' : ''}" data-goal="${p.id}">${escapeHtmlSafe(p.label)}</button>`
+    ).join('');
+    chipsWrap.querySelectorAll('.hv2-studio-chip').forEach(btn => {
+      btn.onclick = () => {
+        currentGoal = btn.dataset.goal;
+        renderGoalChips();
+        rebuildStudio();
+      };
+    });
+  }
+
+  function rebuildStudio() {
+    const allList = collectUndisclosedCasesForStudio();
+    const targetList = currentScope === 'all'
+      ? allList
+      : allList.filter(c => c.id === currentScope);
+
+    const analysis = engine.analyzeUndisclosedCases(targetList, {
+      expenses: engine.DEFAULT_EXPENSES,
+    });
+
+    actionsWrap.innerHTML = analysis.actions.map(act => `
+      <div class="hv2-studio-act">
+        <div class="hv2-studio-act-hd">
+          <span class="hv2-studio-tag">${escapeHtmlSafe(act.tag)}</span>
+          <span class="hv2-studio-act-title">${escapeHtmlSafe(act.title)}</span>
+        </div>
+        <div class="hv2-studio-act-desc">${escapeHtmlSafe(act.detail)}</div>
+      </div>
+    `).join('');
+
+    const homeMetrics = engine.computeHomeMetrics(engine.DEFAULT_SAMPLE_CASES, engine.DEFAULT_EXPENSES);
+    const prompt = engine.buildExternalAiPrompt(targetList, {
+      goal: currentGoal,
+      anonymize: anonChk ? anonChk.checked : true,
+      userNote: noteInp ? noteInp.value : '',
+      homeMetrics,
+      expenses: engine.DEFAULT_EXPENSES,
+    });
+
+    outArea.value = prompt;
+    if (charsEl) charsEl.textContent = `約 ${prompt.length.toLocaleString('ja-JP')}文字`;
+  }
+
+  scopeSel.addEventListener('change', () => {
+    currentScope = scopeSel.value;
+    rebuildStudio();
+  });
+  if (anonChk) anonChk.addEventListener('change', rebuildStudio);
+  if (noteInp) noteInp.addEventListener('input', rebuildStudio);
+  outArea.addEventListener('input', () => {
+    if (charsEl) charsEl.textContent = `約 ${outArea.value.length.toLocaleString('ja-JP')}文字`;
+  });
+
+  window.__refreshUndisclosedAiStudio = (focusScope) => {
+    if (focusScope) currentScope = focusScope;
+    renderScopeOptions();
+    renderGoalChips();
+    rebuildStudio();
+  };
+
+  renderScopeOptions();
+  renderGoalChips();
+  rebuildStudio();
+}
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    return navigator.clipboard.writeText(text).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+    });
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+window.openUndisclosedAiStudio = function(scopeId) {
+  handleTabClick('analytics');
+  if (typeof window.__refreshUndisclosedAiStudio === 'function') {
+    window.__refreshUndisclosedAiStudio(scopeId || 'all');
+  }
+  setTimeout(() => {
+    const el = document.getElementById('analytics-ai-studio');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
+};
+
+window.copyExternalAiPrompt = function() {
+  const outArea = document.getElementById('ai-prompt-output');
+  const text = outArea ? outArea.value.trim() : '';
+  if (!text) return;
+  copyTextSafe(text).then(() => {
+    showToast('壁打ち用プロンプトをコピーしました！外部AIに貼り付けて送信してください');
+  });
+};
+
+window.launchExternalAi = function(provider) {
+  const outArea = document.getElementById('ai-prompt-output');
+  const text = outArea ? outArea.value.trim() : '';
+  if (!text) return;
+
+  copyTextSafe(text).then(() => {
+    const encoded = encodeURIComponent(text);
+    const useQuery = encoded.length < 3600;
+    let url = 'https://chatgpt.com/';
+    let name = 'ChatGPT';
+    if (provider === 'chatgpt') {
+      name = 'ChatGPT';
+      url = useQuery ? `https://chatgpt.com/?q=${encoded}` : 'https://chatgpt.com/';
+    } else if (provider === 'claude') {
+      name = 'Claude';
+      url = useQuery ? `https://claude.ai/new?q=${encoded}` : 'https://claude.ai/new';
+    } else if (provider === 'gemini') {
+      name = 'Gemini';
+      url = 'https://gemini.google.com/app';
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    showToast(`プロンプトをコピーしました！${name}でそのまま壁打ちできます`);
+  });
+};
+
+window.refreshGloomAiAdvice = function(btn) {
+  const list = document.getElementById('gloom-ai-list');
+  const meta = document.getElementById('gloom-ai-meta');
+  if (!list) return;
+  if (btn) btn.disabled = true;
+  const span = btn ? btn.querySelector('span') : null;
+  if (span) span.textContent = '分析中...';
+
+  setTimeout(() => {
+    const undisclosed = collectUndisclosedCasesForStudio();
+    if (window.AkashiEngine && typeof window.AkashiEngine.analyzeUndisclosedCases === 'function') {
+      const analysis = window.AkashiEngine.analyzeUndisclosedCases(undisclosed, {
+        expenses: window.AkashiEngine.DEFAULT_EXPENSES,
+      });
+      list.innerHTML = analysis.actions.map(a =>
+        `<li><strong>${escapeHtmlSafe(a.title)}：</strong>${escapeHtmlSafe(a.detail)}</li>`
+      ).join('');
+    }
+    const d = new Date();
+    const ts = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    if (meta) meta.textContent = `最終分析：${ts}（未開示 ${undisclosed.length}件をもとに再分析）`;
+    if (span) span.textContent = '更新';
+    if (btn) btn.disabled = false;
+    showToast('未開示データをもとにAIアドバイスを更新しました');
+  }, 350);
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   // Supabase初期化 & 認証セッション復元
   SupabaseStore.init();
@@ -1755,6 +2670,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHomeWidgets();
   initBallsAndTasks();
   initAnalyticsCharts();
+  initUndisclosedAiStudio();
 
   // スプレッドシート連携＆フォーマットプレビュー初期化
   loadGsConfig();
