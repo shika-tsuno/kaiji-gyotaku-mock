@@ -58,7 +58,7 @@
 
     overlay.innerHTML = `
       <div style="width:100%;max-width:360px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 24px;box-shadow:0 12px 32px rgba(15,23,42,0.08);text-align:center;">
-        <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+        <div style="margin-bottom:10px;color:#3B3054;display:flex;justify-content:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
         <h1 style="margin:0 0 8px;font-size:18px;font-weight:700;color:#0f172a;">閲覧パスワード</h1>
         <p style="margin:0 0 20px;font-size:13px;color:#64748b;line-height:1.5;">このページを閲覧するにはパスワードを入力してください。</p>
         <form id="auth-gate-form" style="display:flex;flex-direction:column;gap:12px;">

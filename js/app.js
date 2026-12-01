@@ -1,4 +1,37 @@
 /* ============================================================
+   共通ラインアイコン（ガイドライン準拠 stroke-width: 2）
+   ============================================================ */
+const UI_ICON_PATHS = {
+  printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+  checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  circle: '<circle cx="12" cy="12" r="9"/>',
+};
+function uiIcon(name, cls = 'sm') {
+  const p = UI_ICON_PATHS[name] || UI_ICON_PATHS.circle;
+  return `<svg class="ui-ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+}
+
+/* ============================================================
    Supabase 接続 & クラウド連携アダプター (SupabaseStore)
    ============================================================ */
 const SupabaseStore = {
@@ -77,7 +110,7 @@ const SupabaseStore = {
     const emailEl = document.getElementById("auth-user-email");
 
     if (this.currentUser) {
-      if (iconEl) iconEl.textContent = "🟢";
+      if (iconEl) iconEl.innerHTML = uiIcon("checkCircle", "sm");
       if (textEl) textEl.textContent = "連携中";
       if (statusBtn) statusBtn.style.color = "#15803D";
       if (loggedInBox) loggedInBox.style.display = "block";
@@ -85,7 +118,7 @@ const SupabaseStore = {
       if (emailEl) emailEl.textContent = this.currentUser.email || "ユーザー";
     } else {
       const isConfigured = !!this.client;
-      if (iconEl) iconEl.textContent = isConfigured ? "☁️" : "⚙️";
+      if (iconEl) iconEl.innerHTML = uiIcon(isConfigured ? "cloud" : "settings", "sm");
       if (textEl) textEl.textContent = isConfigured ? "クラウド連携設定を開く" : "クラウド連携を設定する";
       if (statusBtn) statusBtn.style.color = "#FFFFFF";
       if (loggedInBox) loggedInBox.style.display = "none";
@@ -158,13 +191,13 @@ async function handleSendMagicLink() {
   btn.textContent = "送信中...";
   try {
     await SupabaseStore.signInWithOtp(email);
-    showToast("✉️ ログインリンクを送信しました！メールをご確認ください");
+    showToast("ログインリンクを送信しました！メールをご確認ください");
     closeAuthModal();
   } catch (err) {
     showToast("送信失敗: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = "✉️ ログインリンクを送信";
+    btn.innerHTML = uiIcon("mail", "sm") + "ログインリンクを送信";
   }
 }
 
@@ -179,7 +212,7 @@ function handleSaveSupabaseConfig() {
   const key = document.getElementById("cfg-supabase-key").value;
   const ok = SupabaseStore.saveConfig(url, key);
   if (ok) {
-    showToast("✅ Supabaseに再接続しました");
+    showToast("Supabaseに再接続しました");
   } else {
     showToast("URLとAnon Keyを入力してください");
   }
@@ -271,7 +304,7 @@ async function handleExecuteCapture() {
     } else {
       imgEl.style.display = "none";
     }
-    showToast("✅ アイコン・投稿情報の取得＆保全に成功！");
+    showToast("アイコン・投稿情報の取得＆保全に成功しました");
   } catch (err) {
     progressBox.style.display = "none";
     btn.disabled = false;
@@ -578,7 +611,7 @@ function renderCaseProgressTimeline(d) {
             : (d.st || '進行中');
       const nextHtml = !isResolved && !isStopped && d.nextDate ? `
         <div class="kd-tl-next">
-          <span class="kd-tl-next-ic">📅</span>
+          <span class="kd-tl-next-ic">${uiIcon("calendar", "sm solo")}</span>
           <div>
             <div class="kd-tl-next-lbl">${escapeHtmlSafe(d.nextLabel || '次回期日・予定')}</div>
             <div class="kd-tl-next-val">${escapeHtmlSafe(d.nextDate)}</div>
@@ -587,7 +620,7 @@ function renderCaseProgressTimeline(d) {
       ` : '';
 
       const stoppedAiBtnHtml = isStopped
-        ? `<button type="button" class="kd-tl-ai-btn" onclick="openUndisclosedAiStudio('#${String(d.no).padStart(2, '0')}')">✨ この未開示案件を外部AIと壁打ちする ›</button>`
+        ? `<button type="button" class="kd-tl-ai-btn" onclick="openUndisclosedAiStudio('#${String(d.no).padStart(2, '0')}')">${uiIcon("sparkles", "xs")}この未開示案件を外部AIと壁打ちする ›</button>`
         : '';
 
       rows.push(`
@@ -1031,7 +1064,7 @@ function initCasesView() {
       }
     }
     if ($('kd-shot-time')) $('kd-shot-time').innerHTML = `${d.timeLabel || d.date} · <strong style="color:#0F172A;">${d.views || '1.8万'}</strong> 件の表示`;
-    if ($('kd-shot-stats')) $('kd-shot-stats').innerHTML = `<span>💬 ${d.replies ?? 14}</span><span>🔁 ${d.retweets ?? 42}</span><span>❤️ ${d.likes ?? 128}</span><span>🔖 ${d.bookmarks ?? 19}</span>`;
+    if ($('kd-shot-stats')) $('kd-shot-stats').innerHTML = `<span>${uiIcon("chat", "xs solo")}${d.replies ?? 14}</span><span>${uiIcon("repeat", "xs solo")}${d.retweets ?? 42}</span><span>${uiIcon("heart", "xs solo")}${d.likes ?? 128}</span><span>${uiIcon("bookmark", "xs solo")}${d.bookmarks ?? 19}</span>`;
     if ($('kd-captured-at')) $('kd-captured-at').textContent = `保全日時: ${d.capturedAt || d.date + ' 21:18:24 JST'}`;
     if ($('kd-sha256')) $('kd-sha256').textContent = `SHA-256: ${d.sha256 || '8f4a3c10b7e289...d9a04ef12'}`;
 
@@ -1221,7 +1254,7 @@ function initCasesView() {
 function initHomeWidgets() {
   const barsEl = document.getElementById('home-bars');
   if (barsEl) {
-    const STG = [['🥚', 3, '#F2DDD7'], ['🐣', 4, '#E8BFB5'], ['🐤', 2, '#D89080'], ['🐔', 1, '#C2432A']];
+    const STG = [[uiIcon('circle', 'sm solo'), 3, '#F2DDD7'], [uiIcon('clock', 'sm solo'), 4, '#E8BFB5'], [uiIcon('scale', 'sm solo'), 2, '#D89080'], [uiIcon('checkCircle', 'sm solo'), 1, '#C2432A']];
     const mx = Math.max(...STG.map(s => s[1]));
     barsEl.innerHTML = STG.map(([e, n, c]) => `<div class="sr-col"><span class="em">${e}</span><span class="n">${n}<small>件</small></span><span class="sbar" style="height:${n / mx * 64}px;background:${c}"></span></div>`).join('');
     barsEl.querySelectorAll('.sr-col').forEach(el => { el.onclick = () => handleTabClick('cases'); });
@@ -1252,7 +1285,7 @@ function initHomeWidgets() {
     const used = new Set(MS.flatMap(m => m[2]));
     msEl.innerHTML = MS.map(([nm, sb, ks, state]) => {
       const cls = state === 'active' ? ' is-active' : state === 'later' ? ' is-later' : state === 'goal' ? ' goal' : '';
-      return `<div class="sr-mr${cls}"><span class="dot">${state === 'goal' ? '🏁' : ''}</span><span class="nm">${nm}<small>${sb}</small></span><span class="kp">${ks.length ? ks.map(k => pawnSvg(mc(k), ki++)).join('') : '<span class="none">—</span>'}</span><b>${ks.length}<small>件</small></b></div>`;
+      return `<div class="sr-mr${cls}"><span class="dot">${state === 'goal' ? uiIcon('flag', 'xs solo') : ''}</span><span class="nm">${nm}<small>${sb}</small></span><span class="kp">${ks.length ? ks.map(k => pawnSvg(mc(k), ki++)).join('') : '<span class="none">—</span>'}</span><b>${ks.length}<small>件</small></b></div>`;
     }).join('')
       + `<div class="sr-mleg">${[...used].map(k => `<span><i style="background:${mc(k)}"></i>${MED_DEF[k][0]}</span>`).join('')}</div>`;
     msEl.querySelectorAll('.sr-mr').forEach(el => { el.onclick = () => handleTabClick('cases'); });
@@ -1309,11 +1342,11 @@ function initBallsAndTasks() {
     { o: 'law', no: '#10', nm: 'くちわるガール', t: '申立書を作成中', d: '弁護士が準備中' },
   ];
   const TK = [
-    ['print', '🖨️', '印刷する'],
-    ['sign', '✍️', '捺印・署名'],
-    ['scan', '📷', '読み込み'],
-    ['shot', '🖼️', 'スクショ提出'],
-    ['org', '🗂️', '関係整理']
+    ['print', uiIcon('printer', 'sm solo'), '印刷する'],
+    ['sign', uiIcon('edit', 'sm solo'), '捺印・署名'],
+    ['scan', uiIcon('camera', 'sm solo'), '読み込み'],
+    ['shot', uiIcon('image', 'sm solo'), 'スクショ提出'],
+    ['org', uiIcon('folder', 'sm solo'), '関係整理']
   ];
 
   // ひよこ（依頼者・左配置・右向き）
@@ -1647,7 +1680,7 @@ function initBallsAndTasks() {
       if (!visible.length) return '';
       return `<div class="sr-tg"><div class="sr-th"><span class="ic">${ic}</span>${nm}<em class="${rest ? 'left' : ''}">${rest ? `のこり${rest}` : '完了 ✓'}</em></div>${visible.map(([b, i]) => `<div class="sr-stp${b.st[i][2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}"><span class="ck">✓</span><span class="sr-stp-lbl"><span>${b.st[i][1]}</span><small>${b.no} ${b.nm}</small></span></div>`).join('')}</div>`;
     }).join('');
-    el.innerHTML = h || '<div class="sr-tdone">いまやることはありません 🎉</div>';
+    el.innerHTML = h || `<div class="sr-tdone">${uiIcon('checkCircle', 'sm')}いまやることはありません</div>`;
     const badge = document.getElementById(badgeId);
     if (badge) badge.textContent = left;
 
@@ -1658,7 +1691,7 @@ function initBallsAndTasks() {
       const pct = total ? Math.round((doneCnt / total) * 100) : 100;
       if (barEl) barEl.style.width = pct + '%';
       if (msgEl) {
-        if (left === 0) msgEl.textContent = 'ぜんぶ完了！おつかれさま 🎉';
+        if (left === 0) msgEl.textContent = 'ぜんぶ完了！おつかれさま';
         else if (doneCnt > 0) msgEl.textContent = `いい調子！のこり${left}つだよ`;
         else msgEl.textContent = `のこり${left}つ。1つずつ進めよう`;
       }
@@ -1838,7 +1871,7 @@ function initAnalyticsCharts() {
     if (rev) {
       const down = SER.map(s => ({ s, df: last[s.k] - first[s.k], n: last.n[s.k] })).filter(item => item.df < 0);
       let h = `<div class="sr-rev-rh"><b>ふりかえり</b><small>うまくいかなかった案件の理由から</small></div>`;
-      if (!down.length) h += `<div class="sr-rev-ok2">この期間に下がった指標はありません 👍</div>`;
+      if (!down.length) h += `<div class="sr-rev-ok2">${uiIcon('checkCircle', 'sm')}この期間に下がった指標はありません</div>`;
       down.forEach(({ s, df, n }) => {
         const Wd = WHY[s.k], tot = Wd.R.reduce((a, r) => a + r[1].length, 0);
         if (n[1] < 5) {
@@ -2000,15 +2033,15 @@ const GS_SHEETS_SCHEMA = {
     redTextStyle: false,
     headers: ['案件No.', '案件名', 'ボール保持者', 'ボール件名', '期限・補足', '作業カテゴリ', '個別タスク名', '完了フラグ'],
     rows: [
-      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '🖨️ 印刷する', '委任状を印刷する', 'FALSE'],
-      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '✍️ 捺印・署名', '署名して印鑑を押す', 'FALSE'],
-      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '📷 読み込み', 'スキャンして読み込む', 'FALSE'],
-      ['#02', '例のアカウント', 'me（あなた）', 'Xの回答書を読んで返信', '弁護士から新着', '🗂️ 関係整理', '回答書で分かった関係を整理する', 'FALSE'],
-      ['#06', '新しい投稿', 'me（あなた）', '追加の投稿を証拠に出す', '弁護士から依頼', '🖼️ スクショ提出', '投稿のスクショを撮って提出', 'FALSE'],
-      ['#06', '新しい投稿', 'me（あなた）', '追加の投稿を証拠に出す', '弁護士から依頼', '🗂️ 関係整理', '前の投稿との関係を整理する', 'FALSE'],
-      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '🖨️ 印刷する', '陳述書を印刷する', 'FALSE'],
-      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '✍️ 捺印・署名', '署名・捺印', 'FALSE'],
-      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '📷 読み込み', '読み込んで送る', 'FALSE']
+      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '印刷する', '委任状を印刷する', 'FALSE'],
+      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '捺印・署名', '署名して印鑑を押す', 'FALSE'],
+      ['#01', 'サンプル太郎', 'me（あなた）', '訴訟委任状に署名・押印', '期限 11/21（金）', '読み込み', 'スキャンして読み込む', 'FALSE'],
+      ['#02', '例のアカウント', 'me（あなた）', 'Xの回答書を読んで返信', '弁護士から新着', '関係整理', '回答書で分かった関係を整理する', 'FALSE'],
+      ['#06', '新しい投稿', 'me（あなた）', '追加の投稿を証拠に出す', '弁護士から依頼', 'スクショ提出', '投稿のスクショを撮って提出', 'FALSE'],
+      ['#06', '新しい投稿', 'me（あなた）', '追加の投稿を証拠に出す', '弁護士から依頼', '関係整理', '前の投稿との関係を整理する', 'FALSE'],
+      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '印刷する', '陳述書を印刷する', 'FALSE'],
+      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '捺印・署名', '署名・捺印', 'FALSE'],
+      ['#11', '匿名レス702', 'me（あなた）', '陳述書に署名', '期限 11/28（金）', '読み込み', '読み込んで送る', 'FALSE']
     ]
   },
   docs: {
@@ -2199,7 +2232,7 @@ function downloadCurrentSheetCsv() {
   const schema = GS_SHEETS_SCHEMA[currentGsSheetKey];
   if (!schema) return;
   triggerCsvDownload(`${schema.name}.csv`, sheetToCsvString(currentGsSheetKey));
-  showToast(`📥「${schema.name}.csv」をダウンロードしました`);
+  showToast(`「${schema.name}.csv」をダウンロードしました`);
 }
 
 function downloadAllSheetsCsv() {
@@ -2210,7 +2243,7 @@ function downloadAllSheetsCsv() {
       triggerCsvDownload(`0${i + 1}_${schema.name}.csv`, sheetToCsvString(k));
     }, i * 250);
   });
-  showToast('📦 全5シートのCSVを一括ダウンロードしました');
+  showToast('全5シートのCSVを一括ダウンロードしました');
 }
 
 function toggleMoreAcc(btn) {
@@ -2230,7 +2263,7 @@ async function copyGasSetupScript() {
     await navigator.clipboard.writeText(code);
     const g = document.getElementById('gs-gas-guide');
     if (g) g.style.display = 'block';
-    showToast('⚡ 自動構築GASコードをコピーしました！スプレッドシートのApps Scriptに貼り付けてください');
+    showToast('自動構築GASコードをコピーしました！スプレッドシートのApps Scriptに貼り付けてください');
   } catch (e) {
     const code = getFallbackGasScript();
     const ta = document.createElement('textarea');
@@ -2241,7 +2274,7 @@ async function copyGasSetupScript() {
     ta.remove();
     const g = document.getElementById('gs-gas-guide');
     if (g) g.style.display = 'block';
-    showToast('⚡ 自動構築GASコードをコピーしました！');
+    showToast('自動構築GASコードをコピーしました！');
   }
 }
 
@@ -2298,7 +2331,7 @@ function updateGsStatusBadge(cfg) {
   const badge = document.getElementById('gs-conn-badge');
   if (!badge) return;
   if (cfg.sheetUrl || cfg.driveUrl || cfg.gasUrl) {
-    badge.textContent = '🟢 連携設定済';
+    badge.textContent = '連携設定済';
     badge.style.background = '#DCFCE7';
     badge.style.color = '#15803D';
   } else {
@@ -2312,7 +2345,7 @@ function openLinkedGoogleUrl(type) {
   if (!raw) {
     const createUrl = type === 'sheet' ? 'spreadsheet.html' : 'https://drive.google.com/drive/my-drive';
     window.open(createUrl, '_blank');
-    showToast(type === 'sheet' ? '📗 全5シートWebスプレッドシートを開きます' : '📁 Googleドライブを開きます');
+    showToast(type === 'sheet' ? '全5シートWebスプレッドシートを開きます' : 'Googleドライブを開きます');
     return;
   }
   const url = /^https?:\/\//i.test(raw)
@@ -2328,15 +2361,15 @@ async function syncWithGoogleSheets() {
   if (!gasUrl && !sheetUrl) {
     const g = document.getElementById('gs-gas-guide');
     if (g) g.style.display = 'block';
-    showToast('💡 まず「⚡ 自動構築GASをコピー」でスプレッドシートを作成するか、URLを入力してください');
+    showToast('まず「自動構築GASをコピー」でスプレッドシートを作成するか、URLを入力してください');
     return;
   }
   if (!gasUrl) {
-    showToast('✅ スプレッドシート・ドライブURLを保存しました！');
+    showToast('スプレッドシート・ドライブURLを保存しました！');
     return;
   }
   try {
-    showToast('🔄 スプレッドシートと同期中...');
+    showToast('スプレッドシートと同期中...');
     const res = await fetch(gasUrl);
     const data = await res.json();
     if (data && data.ok) {
@@ -2347,12 +2380,12 @@ async function syncWithGoogleSheets() {
         document.getElementById('gs-drive-url').value = `https://drive.google.com/drive/folders/${data.driveFolderId}`;
       }
       saveGsConfig();
-      showToast('✅ スプレッドシート全5シート＆Googleドライブとの同期が完了しました！');
+      showToast('スプレッドシート全5シート＆Googleドライブとの同期が完了しました！');
     } else {
-      showToast('⚠️ 同期レスポンスを確認してください');
+      showToast('同期レスポンスを確認してください');
     }
   } catch (err) {
-    showToast('✅ 設定を保存しました（GAS公開URLでクラウド同期が有効になります）');
+    showToast('設定を保存しました（GAS公開URLでクラウド同期が有効になります）');
   }
 }
 
@@ -3227,7 +3260,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="display:flex; gap:6px; margin-top:8px;">
                 ${
                   item.active
-                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:6px 8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:11px; font-weight:700; color:#0F172A; cursor:pointer;">🔗 共有リンクをコピー</button>
+                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:6px 8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:11px; font-weight:700; color:#0F172A; cursor:pointer;">${uiIcon("link", "xs")}共有リンクをコピー</button>
                        <button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="padding:6px 10px; border:1px solid #FECACA; background:#FEF2F2; border-radius:8px; font-size:11px; font-weight:700; color:#DC2626; cursor:pointer;">共有解除</button>`
                     : `<button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="flex:1; padding:6px 8px; border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; font-size:11px; font-weight:700; color:#15803D; cursor:pointer;">共有を再開する</button>`
                 }
@@ -3267,7 +3300,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="display:flex; gap:8px; margin-top:10px;">
                 ${
                   item.active
-                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:12px; font-weight:700; color:#0F172A; cursor:pointer;">🔗 無料共有リンクをコピー</button>
+                    ? `<button type="button" onclick="copyLawyerShareLink('${escapeHtml(item.id)}')" style="flex:1; padding:8px; border:1px solid #CBD5E1; background:#fff; border-radius:8px; font-size:12px; font-weight:700; color:#0F172A; cursor:pointer;">${uiIcon("link", "xs")}無料共有リンクをコピー</button>
                        <button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="padding:8px 12px; border:1px solid #FECACA; background:#FEF2F2; border-radius:8px; font-size:12px; font-weight:700; color:#DC2626; cursor:pointer;">共有解除</button>`
                     : `<button type="button" onclick="toggleLawyerShareStatus('${escapeHtml(item.id)}')" style="flex:1; padding:8px; border:1px solid #BBF7D0; background:#F0FDF4; border-radius:8px; font-size:12px; font-weight:700; color:#15803D; cursor:pointer;">共有を再開する</button>`
                 }
@@ -3416,19 +3449,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const steps = [
-      { pct: 35, text: "⏳ 専用フォルダ「開示請求_証拠管理」を作成中…", delay: 700 },
-      { pct: 70, text: "⏳ 全6シートのマスタスプレッドシートを生成中…", delay: 1700 },
-      { pct: 100, text: "✅ フォルダ＆マスタの自動作成が完了しました！", delay: 2800 },
+      { pct: 35, text: "専用フォルダ「開示請求_証拠管理」を作成中…", delay: 700 },
+      { pct: 70, text: "全6シートのマスタスプレッドシートを生成中…", delay: 1700 },
+      { pct: 100, text: "フォルダ＆マスタの自動作成が完了しました！", delay: 2800 },
     ];
     if (bar) bar.style.width = "15%";
     if (pctEl) pctEl.textContent = "15%";
-    if (statusEl) statusEl.textContent = "⏳ Googleアカウント認証中…";
+    if (statusEl) statusEl.innerHTML = uiIcon("clock", "sm") + "Googleアカウント認証中…";
 
     steps.forEach((st) => {
       const t = setTimeout(() => {
         if (bar) bar.style.width = st.pct + "%";
         if (pctEl) pctEl.textContent = st.pct + "%";
-        if (statusEl) statusEl.textContent = st.text;
+        if (statusEl) statusEl.innerHTML = uiIcon(st.pct >= 100 ? "checkCircle" : "clock", "sm") + st.text;
       }, st.delay);
       setupTimers.push(t);
     });
@@ -3482,7 +3515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fname = input.files[0].name;
     preview.style.display = "block";
     preview.innerHTML =
-      "✅ <b>" +
+      uiIcon("checkCircle", "sm") + "<b>" +
       escapeHtml(fname) +
       "</b> から読み取りました：<br>事務所名：神田法律事務所 / 住所：東京都千代田区… / 弁護士：神田 敬一（マスタへ自動反映されます）";
   };
@@ -3498,9 +3531,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const fname = input.files[0].name;
     res.style.display = "block";
     res.innerHTML =
-      "✅ 「" +
+      uiIcon("checkCircle", "sm") + "「" +
       escapeHtml(fname) +
-      "」からURL・期日・金額メモを抽出し、マスタ登録を予約しました。<br>🗑️ 元のLINEトークデータは即座に破棄しました。";
+      "」からURL・期日・金額メモを抽出し、マスタ登録を予約しました。<br>" + uiIcon("trash", "xs") + "元のLINEトークデータは即座に破棄しました。";
     input.value = "";
   };
 
@@ -3535,22 +3568,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- 30秒チュートリアル ---
   const TUTORIAL_STEPS = [
     {
-      icon: "🧭",
+      icon: uiIcon("compass", "lg solo"),
       title: "ホーム画面の見方",
       body: "ホーム画面では、すべての開示請求の進捗が一目でわかります。<b>「あなたの番（赤）」</b>と<b>「弁護士の番（緑）」</b>でボールの所在が色分けされるので、今やるべきことが迷わずわかります。",
     },
     {
-      icon: "📸",
+      icon: uiIcon("camera", "lg solo"),
       title: "最初の証拠・案件を登録しよう",
       body: "投稿のURLを貼るだけで、改ざん防止ハッシュ付きの魚拓（スクリーンショット）と案件マスタが自動作成されます。すでにある書類やLINEトーク履歴（読み取り後即削除）からもまとめて取り込めます。",
     },
     {
-      icon: "🤝",
+      icon: uiIcon("users", "lg solo"),
       title: "何から手をつけようか困ったときは…",
       body: "<b>何から手をつけようか困ったときは、あなたのボールを弁護士にわたしてみてください！</b><br><br>アプリが今の進捗に合わせて「今できそうなタスク」を提案してくれるので、ひとつずつ進めるだけで大丈夫です。",
     },
     {
-      icon: "⚖️",
+      icon: uiIcon("scale", "lg solo"),
       title: "弁護士への共有は無料でワンタップ",
       body: "右上の「共有」または設定の「弁護士への共有・権限管理」から専用リンクを送るだけで共有完了です。<b>弁護士側のアプリ課金は一切不要</b>で、複数事務所への分離や共有解除もいつでも行えます。",
     },
@@ -3566,11 +3599,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const prevBtn = document.getElementById("tut-prev-btn");
     const nextBtn = document.getElementById("tut-next-btn");
     if (badge) badge.textContent = "ステップ " + (tutIndex + 1) + " / " + TUTORIAL_STEPS.length;
-    if (icon) icon.textContent = st.icon;
+    if (icon) icon.innerHTML = st.icon;
     if (title) title.textContent = st.title;
     if (body) body.innerHTML = st.body;
     if (prevBtn) prevBtn.style.display = tutIndex === 0 ? "none" : "inline-block";
-    if (nextBtn) nextBtn.textContent = tutIndex === TUTORIAL_STEPS.length - 1 ? "はじめる 🎉" : "次へ";
+    if (nextBtn) nextBtn.textContent = tutIndex === TUTORIAL_STEPS.length - 1 ? "はじめる" : "次へ";
   }
 
   window.openTutorialModal = function () {

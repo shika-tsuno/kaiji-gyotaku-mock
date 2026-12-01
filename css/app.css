@@ -5937,16 +5937,74 @@ textarea.is-error {
 
 /* 線画SVGアイコン共通スタイル（くっきり stroke-width: 2） */
 .ui-ico {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   vertical-align: -3px;
-  margin-right: 6px;
+  margin-right: 5px;
   flex-shrink: 0;
   stroke: currentColor;
   fill: none;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  display: inline-block;
+}
+.ui-ico.xs {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.ui-ico.sm {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2.5px;
+  margin-right: 5px;
+}
+.ui-ico.md {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 0;
+}
+.ui-ico.lg {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+  margin-right: 0;
+}
+.ui-ico.solo {
+  margin-right: 0;
+  vertical-align: middle;
+}
+.sr-cheer-chick {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.10));
+  color: var(--color-accent, #C2432A);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.sr-th .ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent, #C2432A);
+  margin-right: 4px;
+}
+.more-acc-ic {
+  color: var(--color-text-primary, #3B3054);
+}
+.quick-hub-icon-box {
+  color: var(--color-text-primary, #3B3054);
+}
+#kd-shot-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 
