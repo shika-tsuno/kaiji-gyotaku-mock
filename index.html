@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201k">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201i">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201l">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -538,20 +538,23 @@
           <div class="sr-bl" id="task-blist"></div>
         </div>
 
-        <!-- あなたのタスク（ひよこ応援バー＆作業の種類ごと） -->
-        <div class="sr-card">
-          <div class="sr-hd">
-            <b style="flex:none;">あなたのタスク</b>
-            <span class="sr-badge" id="task-tbadge">0</span>
-            <button type="button" class="task-hide-toggle" id="task-hide-done-btn" onclick="toggleHideCompletedTasks()" style="margin-left:auto;">完了済みを隠す</button>
-            <span class="sr-hd-sub" id="task-hd-sub" style="margin-left:auto;">作業の種類ごと</span>
+        <!-- あなたのタスク（シンプル1枚カード型） -->
+        <div class="task-card-tray">
+          <div class="task-card">
+            <div class="task-card-top">
+              <div class="task-card-title-wrap">
+                <b class="task-card-title">あなたのタスク</b>
+                <span class="task-card-cnt" id="task-tbadge">0</span>
+              </div>
+              <div class="task-card-hd-acts">
+                <button type="button" class="task-hide-toggle" id="task-hide-done-btn" onclick="toggleHideCompletedTasks()">完了を隠す</button>
+                <button type="button" class="task-pill-btn" id="task-batch-pdf-btn" onclick="window.__exportBatchPrintPdf && window.__exportBatchPrintPdf()">
+                  <svg class="ui-ico xs" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>まとめてPDF
+                </button>
+              </div>
+            </div>
+            <div id="task-list"></div>
           </div>
-          <div class="sr-cheer">
-            <div class="sr-cheer-chick"><svg class="ui-ico md solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg></div>
-            <div class="sr-cheer-bubble" id="task-cheer-msg">のこり9つ。1つずつ進めよう</div>
-          </div>
-          <div class="sr-cheer-prog"><i id="task-cheer-bar" style="width:0%"></i></div>
-          <div id="task-list"></div>
         </div>
 
         <!-- カレンダー＋予定（非フラット・1枚カード型） -->
@@ -2539,7 +2542,7 @@
 
 <script src="js/akashi-engine.js?v=20261201k"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201k"></script>
+<script src="js/app.js?v=20261201l"></script>
 
 </body>
 </html>

@@ -1993,34 +1993,31 @@ function initBallsAndTasks() {
     });
   }
 
+  window.__exportBatchPrintPdf = exportBatchPrintPdf;
+
+  const TASK_KIND_SHORT = {
+    print: '印刷',
+    sign: '捺印',
+    scan: '読込',
+    shot: 'スクショ',
+    org: '整理',
+  };
+
   function buildTaskActionButtons(kind, b, stepIdx) {
     if (kind === 'print') {
-      return `
-        <button type="button" class="sr-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('fileText', 'xs')}書類を開く</button>
-      `;
+      return `<button type="button" class="task-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">書類</button>`;
     }
     if (kind === 'sign') {
-      return `
-        <button type="button" class="sr-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('fileText', 'xs')}書類を確認</button>
-      `;
+      return `<button type="button" class="task-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">確認</button>`;
     }
     if (kind === 'scan') {
-      return `
-        <button type="button" class="sr-act-btn" data-act="open-recv" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('link', 'xs')}資料・URLを開く</button>
-        <button type="button" class="sr-act-btn accent" data-act="upload-scan" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('upload', 'xs')}読み込んで提出</button>
-      `;
+      return `<button type="button" class="task-act-btn" data-act="open-recv" data-no="${b.no}" data-i="${stepIdx}">資料</button><button type="button" class="task-act-btn accent" data-act="upload-scan" data-no="${b.no}" data-i="${stepIdx}">提出</button>`;
     }
     if (kind === 'shot') {
-      return `
-        <button type="button" class="sr-act-btn accent" data-act="open-url" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('external', 'xs')}投稿URLへ飛ぶ</button>
-        <button type="button" class="sr-act-btn" data-act="capture-url" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('camera', 'xs')}魚拓を撮る</button>
-      `;
+      return `<button type="button" class="task-act-btn accent" data-act="open-url" data-no="${b.no}" data-i="${stepIdx}">URL</button><button type="button" class="task-act-btn" data-act="capture-url" data-no="${b.no}" data-i="${stepIdx}">魚拓</button>`;
     }
     if (kind === 'org') {
-      return `
-        <button type="button" class="sr-act-btn" data-act="open-rel" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('users', 'xs')}関係アカウント</button>
-        <button type="button" class="sr-act-btn accent" data-act="org-prompt" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('sparkles', 'xs')}整理プロンプト</button>
-      `;
+      return `<button type="button" class="task-act-btn" data-act="open-rel" data-no="${b.no}" data-i="${stepIdx}">関係</button><button type="button" class="task-act-btn accent" data-act="org-prompt" data-no="${b.no}" data-i="${stepIdx}">AI整理</button>`;
     }
     return '';
   }
@@ -2039,52 +2036,53 @@ function initBallsAndTasks() {
       if (s[3] && (now - s[3]) >= expireMs) return true;
       return false;
     };
-    let left = 0, total = 0;
-    const h = TK.map(([k, ic, nm]) => {
-      const it = [];
-      mine.forEach(b => b.st.forEach((x, i) => { if (x[0] === k) it.push([b, i]); }));
-      if (!it.length) return '';
-      total += it.length;
-      const rest = it.filter(([b, i]) => !b.st[i][2]).length;
-      left += rest;
-      const visible = it.filter(([b, i]) => !isHiddenStep(b.st[i]));
-      if (!visible.length) return '';
-      const headBatchBtn = k === 'print' && rest > 0
-        ? `<button type="button" class="sr-th-act" data-batch="print-pdf">${uiIcon('printer', 'xs')}まとめてPDF出力</button>`
-        : '';
-      return `<div class="sr-tg">
-        <div class="sr-th"><span class="ic">${ic}</span><span>${nm}</span>${headBatchBtn}<em class="${rest ? 'left' : ''}">${rest ? `のこり${rest}` : '完了 ✓'}</em></div>
-        ${visible.map(([b, i]) => {
-          const acts = buildTaskActionButtons(k, b, i);
-          return `<div class="sr-stp-wrap">
-            <div class="sr-stp${b.st[i][2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}"><span class="ck">✓</span><span class="sr-stp-lbl"><span>${b.st[i][1]}</span><small>${b.no} ${b.nm}</small></span></div>
-            ${acts ? `<div class="sr-stp-acts">${acts}</div>` : ''}
-          </div>`;
-        }).join('')}
-      </div>`;
-    }).join('');
-    el.innerHTML = h || `<div class="sr-tdone">${uiIcon('checkCircle', 'sm')}いまやることはありません</div>`;
+    let left = 0, total = 0, printRest = 0;
+    const rows = [];
+    TK.forEach(([k]) => {
+      mine.forEach(b => b.st.forEach((x, i) => {
+        if (x[0] !== k) return;
+        total += 1;
+        if (!x[2]) {
+          left += 1;
+          if (k === 'print') printRest += 1;
+        }
+        if (isHiddenStep(x)) return;
+        rows.push({ kind: k, ball: b, stepIdx: i, step: x });
+      }));
+    });
+
+    const batchBtn = document.getElementById('task-batch-pdf-btn');
+    if (batchBtn) batchBtn.style.display = printRest > 0 ? 'inline-flex' : 'none';
+
+    if (!rows.length) {
+      el.innerHTML = `<div class="sr-tdone">${uiIcon('checkCircle', 'sm')}いまやることはありません</div>`;
+    } else {
+      el.innerHTML = `<table class="task-tbl">
+        <thead><tr><th class="col-main">タスク</th><th class="col-kind">種別</th><th class="col-act">操作</th></tr></thead>
+        <tbody>${rows.map(({ kind, ball: b, stepIdx: i, step }) => {
+          const doneCls = step[2] ? ' is-done' : '';
+          const acts = buildTaskActionButtons(kind, b, i);
+          return `<tr class="task-row${doneCls}">
+            <td class="col-main">
+              <div class="task-chk-cell sr-stp${step[2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}">
+                <span class="task-ck">✓</span>
+                <span class="task-txt">
+                  <span class="task-ttl">${step[1]}</span>
+                  <small class="task-case">${b.no} ${b.nm}</small>
+                </span>
+              </div>
+            </td>
+            <td class="col-kind">${TASK_KIND_SHORT[kind] || kind}</td>
+            <td class="col-act"><div class="task-act-wrap">${acts}</div></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    }
+
     const badge = document.getElementById(badgeId);
     if (badge) badge.textContent = left;
 
-    if (isTaskTab) {
-      const msgEl = document.getElementById('task-cheer-msg');
-      const barEl = document.getElementById('task-cheer-bar');
-      const doneCnt = total - left;
-      const pct = total ? Math.round((doneCnt / total) * 100) : 100;
-      if (barEl) barEl.style.width = pct + '%';
-      if (msgEl) {
-        if (left === 0) msgEl.textContent = 'ぜんぶ完了！おつかれさま';
-        else if (doneCnt > 0) msgEl.textContent = `いい調子！のこり${left}つだよ`;
-        else msgEl.textContent = `のこり${left}つ。1つずつ進めよう`;
-      }
-    }
-
-    el.querySelectorAll('.sr-th-act[data-batch="print-pdf"]').forEach(btn => {
-      btn.onclick = e => { e.stopPropagation(); exportBatchPrintPdf(); };
-    });
-
-    el.querySelectorAll('.sr-act-btn').forEach(btn => {
+    el.querySelectorAll('.task-act-btn').forEach(btn => {
       btn.onclick = e => {
         e.stopPropagation();
         const act = btn.dataset.act;

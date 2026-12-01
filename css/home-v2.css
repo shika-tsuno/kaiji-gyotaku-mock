@@ -350,6 +350,220 @@
   font-weight: 700;
 }
 
+/* タスク一覧：シンプル1枚カード（開示検討リスト・カレンダーと統一） */
+.task-card-tray {
+  background: var(--color-bg-subtle, #FAF5F2);
+  padding: 12px 12px 4px;
+}
+
+.task-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid rgba(155, 143, 178, 0.24);
+  box-shadow: 0 4px 14px rgba(59, 48, 84, 0.08);
+  padding: 15px 14px 10px;
+}
+
+.task-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.task-card-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.task-card-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+  white-space: nowrap;
+}
+
+.task-card-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.10));
+  color: var(--color-accent, #C2432A);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-card-hd-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.task-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: none;
+  background: var(--color-text-primary, #3B3054);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.task-pill-btn:active {
+  opacity: 0.85;
+}
+
+.task-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.task-tbl th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-text-tertiary, #9B8FB2);
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.26));
+  white-space: nowrap;
+}
+
+.task-tbl th.col-act {
+  text-align: right;
+}
+
+.task-tbl td {
+  padding: 9px 4px;
+  color: var(--color-text-primary, #3B3054);
+  border-bottom: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.16));
+  vertical-align: middle;
+}
+
+.task-tbl tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.task-chk-cell.sr-stp {
+  padding: 0;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12.5px;
+}
+
+.task-ck {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(59, 48, 84, 0.30);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: transparent;
+  transition: all 0.15s;
+}
+
+.task-row.is-done .task-ck {
+  background: #34C759;
+  border-color: #34C759;
+  color: #FFFFFF;
+}
+
+.task-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.task-ttl {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary, #3B3054);
+  line-height: 1.3;
+}
+
+.task-case {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #7E7296);
+  margin-top: 2px;
+  margin-left: 0;
+}
+
+.task-row.is-done .task-ttl {
+  color: var(--color-text-tertiary, #9B8FB2);
+  text-decoration: line-through;
+}
+
+.task-row.is-done .task-act-wrap {
+  opacity: 0.48;
+}
+
+.task-tbl td.col-kind {
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+  width: 46px;
+}
+
+.task-tbl td.col-act {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.task-act-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.task-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(155, 143, 178, 0.32);
+  background: #FFFFFF;
+  color: var(--color-text-primary, #3B3054);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.task-act-btn.accent {
+  border-color: rgba(194, 67, 42, 0.34);
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.08));
+  color: var(--color-accent, #C2432A);
+}
+
+.task-act-btn:active {
+  transform: scale(0.96);
+}
+
 .cal-tbl th:last-child {
   text-align: right;
 }
