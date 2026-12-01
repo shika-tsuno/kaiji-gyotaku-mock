@@ -3650,6 +3650,38 @@ html, body {
   cursor: pointer;
   color: var(--sys-label-secondary);
 }
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(70, 50, 60, 0.08);
+}
+.modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1E1B2E;
+  letter-spacing: -0.01em;
+}
+.modal-close {
+  background: rgba(0,0,0,0.06);
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--sys-label-secondary);
+  flex-shrink: 0;
+}
+.modal-close:active {
+  background: rgba(0,0,0,0.12);
+}
 
 /* トースト通知 */
 .toast-msg {
@@ -4972,6 +5004,64 @@ html, body {
   margin-left: 0;
   margin-top: 1px;
   font-weight: 400;
+}
+/* タスクカテゴリ単位の一括ボタン（まとめてPDF出力など） */
+.sr-th-act {
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 67, 42, 0.30);
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.08));
+  color: var(--color-accent, #C2432A);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  flex: none;
+}
+.sr-th-act:active {
+  transform: scale(0.97);
+}
+/* 各タスク行の2ステップ完遂クイックボタン列 */
+.sr-stp-wrap {
+  padding: 2px 0 4px;
+}
+.sr-stp-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0 6px 34px;
+}
+.sr-stp.done + .sr-stp-acts {
+  opacity: 0.55;
+}
+.sr-act-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong, rgba(155, 143, 178, 0.30));
+  background: var(--color-bg-subtle, #FAF5F2);
+  color: var(--color-text-primary, #3B3054);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sr-act-btn.accent {
+  border-color: rgba(194, 67, 42, 0.32);
+  background: var(--color-accent-soft, rgba(194, 67, 42, 0.08));
+  color: var(--color-accent, #C2432A);
+}
+.sr-act-btn:active {
+  transform: scale(0.97);
 }
 .sr-tdone {
   font-size: 12px;

@@ -870,6 +870,64 @@
   }
 
   /**
+   * 「関係整理」タスク用：対象案件と関連アカウント・投稿データをまとめた外部AIプロンプトを生成
+   */
+  function buildRelationOrgPrompt(targetCase, relatedCases, options) {
+    const c = targetCase || {};
+    const rel = Array.isArray(relatedCases) ? relatedCases : [];
+    const opts = options || {};
+    const anonymize = opts.anonymize !== false;
+    const taskTitle = String(opts.taskTitle || "関係アカウントの整理").trim();
+    const userNote = String(opts.userNote || "").trim();
+
+    const fmtAccount = (item, idx) => {
+      const noStr = item.no ? `#${String(item.no).padStart(2, "0")}` : `案件${idx + 1}`;
+      const namePart = anonymize
+        ? `${noStr}（${item.sv || item.media || "SNS"}アカウント${String.fromCharCode(65 + (idx % 26))}）`
+        : `${noStr} ${item.name || ""}（${item.sv || item.media || "SNS"} ${item.id || ""}）`;
+      const details = [
+        item.date ? `投稿日：${item.date}` : "",
+        item.pv ? `経由プロバイダ：${item.pv}` : "",
+        item.snd ? `判明発信者：${anonymize ? "判明済（氏名伏せ字）" : item.snd}` : "",
+        item.ps ? `現在状況：${maskForPrompt(item.ps, anonymize)}` : "",
+        item.reason ? `侵害類型：${item.reason}` : "",
+        item.post ? `投稿抜粋：「${maskForPrompt(item.post, anonymize)}」` : "",
+      ].filter(Boolean);
+      return `- **${namePart}**\n  - ${details.join(" ／ ")}`;
+    };
+
+    const lines = [];
+    lines.push("あなたは、SNS・掲示板の発信者情報開示請求における「複数アカウント・複数投稿の同一人物性・関係性の整理」に詳しい法務アシスタントです。");
+    lines.push("※最終的な法的評価は担当弁護士へ確認する前提で、弁護士へ提出しやすい形に情報を整理・壁打ちしてください。");
+    lines.push("");
+    lines.push(`## 今回こなしたいタスク：${taskTitle}`);
+    lines.push("");
+    lines.push(`## メイン対象アカウント・投稿${anonymize ? "（個人名・IDは伏せ字済）" : ""}`);
+    lines.push(fmtAccount(c, 0));
+    lines.push("");
+    lines.push("## 関連が疑われる／同一発信者候補のアカウント・投稿データ");
+    if (rel.length === 0) {
+      lines.push("- まだ紐づく関連アカウントデータは登録されていません（特徴の洗い出しから相談）。");
+    } else {
+      rel.forEach((item, i) => lines.push(fmtAccount(item, i + 1)));
+    }
+    if (userNote) {
+      lines.push("");
+      lines.push("## 私からの気づき・補足メモ");
+      lines.push(maskForPrompt(userNote, anonymize));
+    }
+    lines.push("");
+    lines.push("## 整理してほしいこと");
+    lines.push("1. 上記アカウント・投稿どうしの共通点（時間帯・文体・経由プロバイダ・内容の連続性）と相違点を表形式で整理してください。");
+    lines.push("2. 「同一人物または同一グループの可能性」を弁護士に端的に説明するための、時系列サマリー（3〜5行）を作ってください。");
+    lines.push("3. 同一性の裏付けとして追加でスクショ・魚拓を取っておくと強い証拠（リプライ関係・プロフ変更・共通URLなど）を教えてください。");
+    lines.push("");
+    lines.push("## 進め方のお願い");
+    lines.push("- まずは弁護士へそのまま送れる「関係整理メモ（たたき台）」を出力し、不足している確認ポイントを3つ質問してください。");
+    return lines.join("\n");
+  }
+
+  /**
    * 金額フォーマット（¥1,200,000）
    */
   function formatYen(amount) {
@@ -996,6 +1054,7 @@
     generateAiAdvice,
     analyzeUndisclosedCases,
     buildExternalAiPrompt,
+    buildRelationOrgPrompt,
     formatYen,
     applyDisclosureLimitToDetail,
   };

@@ -24,6 +24,9 @@ const UI_ICON_PATHS = {
   compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
   users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
   circle: '<circle cx="12" cy="12" r="9"/>',
 };
 function uiIcon(name, cls = 'sm') {
@@ -168,8 +171,8 @@ function closeAuthModal() {
   document.getElementById("auth-modal").classList.remove("active");
 }
 
-function openUrlCaptureModal() {
-  document.getElementById("capture-url-input").value = "";
+function openUrlCaptureModal(prefillUrl) {
+  document.getElementById("capture-url-input").value = typeof prefillUrl === "string" ? prefillUrl : "";
   document.getElementById("capture-progress-box").style.display = "none";
   document.getElementById("capture-result-box").style.display = "none";
   document.getElementById("btn-exec-capture").disabled = false;
@@ -1458,15 +1461,34 @@ function initHomeWidgets() {
    ============================================================ */
 function initBallsAndTasks() {
   const B = [
-    { o: 'me', no: '#01', nm: 'サンプル太郎', t: '訴訟委任状に署名・押印', d: '期限 11/21（金）', st: [['print', '委任状を印刷する'], ['sign', '署名して印鑑を押す'], ['scan', 'スキャンして読み込む']] },
-    { o: 'me', no: '#02', nm: '例のアカウント', t: 'Xの回答書を読んで返信', d: '弁護士から新着', st: [['org', '回答書で分かった関係を整理する']] },
-    { o: 'me', no: '#06', nm: '新しい投稿', t: '追加の投稿を証拠に出す', d: '弁護士から依頼', st: [['shot', '投稿のスクショを撮って提出'], ['org', '前の投稿との関係を整理する']] },
-    { o: 'me', no: '#11', nm: '匿名レス702', t: '陳述書に署名', d: '期限 11/28（金）', st: [['print', '陳述書を印刷する'], ['sign', '署名・捺印'], ['scan', '読み込んで送る']] },
-    { o: 'law', no: '#03', nm: 'しつこい人A', t: '申立書を作成中', d: '弁護士が準備中' },
-    { o: 'law', no: '#04', nm: 'ダミー次郎', t: 'X側のIP開示を待っている', d: '期日 11/26' },
-    { o: 'law', no: '#07', nm: '通りすがりB', t: '仮処分の申立て中', d: '裁判所の判断待ち' },
-    { o: 'law', no: '#09', nm: '匿名レス95', t: '示談交渉中', d: '相手の返事待ち' },
-    { o: 'law', no: '#10', nm: 'くちわるガール', t: '申立書を作成中', d: '弁護士が準備中' },
+    {
+      o: 'me', no: '#01', caseNo: 1, nm: 'サンプル太郎', t: '訴訟委任状に署名・押印', d: '期限 11/21（金）',
+      docName: '訴訟委任状（#01 サンプル太郎）.pdf',
+      recvLabel: '弁護士からの送付書類',
+      st: [['print', '委任状を印刷する'], ['sign', '署名して印鑑を押す'], ['scan', 'スキャンして読み込む']]
+    },
+    {
+      o: 'me', no: '#02', caseNo: 2, nm: '例のアカウント', t: 'Xの回答書を読んで返信', d: '弁護士から新着',
+      relatedNos: [4, 5],
+      st: [['org', '回答書で分かった関係を整理する']]
+    },
+    {
+      o: 'me', no: '#06', caseNo: 6, nm: '新しい投稿', t: '追加の投稿を証拠に出す', d: '弁護士から依頼',
+      postUrl: 'https://x.com/anti_z99/status/1960328033933619288',
+      relatedNos: [2, 4],
+      st: [['shot', '投稿のスクショを撮って提出'], ['org', '前の投稿との関係を整理する']]
+    },
+    {
+      o: 'me', no: '#11', caseNo: 11, nm: '匿名レス702', t: '陳述書に署名', d: '期限 11/28（金）',
+      docName: '陳述書_被害経緯（#11 匿名レス702）.pdf',
+      recvLabel: '弁護士からの送付書類',
+      st: [['print', '陳述書を印刷する'], ['sign', '署名・捺印'], ['scan', '読み込んで送る']]
+    },
+    { o: 'law', no: '#03', caseNo: 3, nm: 'しつこい人A', t: '申立書を作成中', d: '弁護士が準備中' },
+    { o: 'law', no: '#04', caseNo: 4, nm: 'ダミー次郎', t: 'X側のIP開示を待っている', d: '期日 11/26' },
+    { o: 'law', no: '#07', caseNo: 7, nm: '通りすがりB', t: '仮処分の申立て中', d: '裁判所の判断待ち' },
+    { o: 'law', no: '#09', caseNo: 9, nm: '匿名レス95', t: '示談交渉中', d: '相手の返事待ち' },
+    { o: 'law', no: '#10', caseNo: 10, nm: 'くちわるガール', t: '申立書を作成中', d: '弁護士が準備中' },
   ];
   const TK = [
     ['print', uiIcon('printer', 'sm solo'), '印刷する'],
@@ -1781,6 +1803,228 @@ function initBallsAndTasks() {
     })(t0);
   }
 
+  // --- タスク＋2ステップ完遂アクション群 ---
+  let pendingScanTarget = null;
+  let currentOrgBall = null;
+  let currentOrgTaskTitle = '';
+
+  function openTaskCaseTab(caseNo, tabKey) {
+    if (window.__casesApi && typeof window.__casesApi.openCaseByNo === 'function') {
+      window.__casesApi.openCaseByNo(caseNo);
+      if (tabKey && typeof switchKarteTab === 'function') switchKarteTab(tabKey);
+    } else {
+      handleTabClick('cases');
+    }
+  }
+
+  function exportBatchPrintPdf() {
+    const printItems = [];
+    B.filter(b => b.o === 'me').forEach(b => {
+      b.st.forEach(s => {
+        if (s[0] === 'print' && !s[2]) {
+          printItems.push({ no: b.no, nm: b.nm, title: s[1], docName: b.docName || `${b.t}.pdf`, due: b.d });
+        }
+      });
+    });
+    if (!printItems.length) {
+      showToast('印刷待ちの書類はすべて完了しています');
+      return;
+    }
+    const nowStr = new Date().toLocaleDateString('ja-JP');
+    const pagesHtml = printItems.map((it, idx) => `
+      <section class="sheet">
+        <div class="hd">
+          <span>AKASHI 印刷用まとめPDF（${idx + 1} / ${printItems.length}）</span>
+          <span>出力日：${nowStr}</span>
+        </div>
+        <h1>${escapeHtmlSafe(it.docName)}</h1>
+        <table class="meta">
+          <tr><th>対象案件</th><td>${escapeHtmlSafe(it.no)} ${escapeHtmlSafe(it.nm)}</td></tr>
+          <tr><th>作業内容</th><td>${escapeHtmlSafe(it.title)}</td></tr>
+          <tr><th>期限・補足</th><td>${escapeHtmlSafe(it.due)}</td></tr>
+        </table>
+        <div class="box">
+          <p><strong>署名・押印チェック欄</strong></p>
+          <p>・日付記入： 2026年 _____月 _____日</p>
+          <p>・依頼者 署名： ____________________________________　（印）</p>
+          <p class="note">※ 署名・押印後、タスク画面の「読み込んで提出」からスキャン／撮影してそのまま送付できます。</p>
+        </div>
+      </section>
+    `).join('');
+
+    const docHtml = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>印刷用まとめPDF（${printItems.length}件）</title><style>
+      body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;color:#1E1B2E;margin:0;padding:16px;background:#F4F2F1;}
+      .bar{max-width:720px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+      .bar button{background:#C2432A;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer;}
+      .sheet{max-width:720px;margin:0 auto 18px;background:#fff;padding:28px 30px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);page-break-after:always;}
+      .sheet:last-of-type{page-break-after:auto;}
+      .hd{display:flex;justify-content:space-between;font-size:11px;color:#7E7296;border-bottom:1px solid #E5DFE6;padding-bottom:8px;margin-bottom:14px;}
+      h1{font-size:18px;margin:0 0 14px;}
+      .meta{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;}
+      .meta th,.meta td{border:1px solid #E5DFE6;padding:8px 10px;text-align:left;}
+      .meta th{width:110px;background:#FAF5F2;color:#5A4E52;}
+      .box{border:1.5px dashed #C2432A;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.9;}
+      .note{font-size:11px;color:#7E7296;margin:8px 0 0;}
+      @media print{body{background:#fff;padding:0;}.bar{display:none;}.sheet{box-shadow:none;border-radius:0;margin:0;padding:16mm 14mm;}}
+    </style></head><body>
+      <div class="bar"><strong>印刷待ち ${printItems.length}件をまとめてPDF出力</strong><button onclick="window.print()">PDFとして保存 / 印刷</button></div>
+      ${pagesHtml}
+    </body></html>`;
+
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(docHtml);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch {} }, 250);
+    } else {
+      showToast('ポップアップがブロックされました。ブラウザ設定を許可してください');
+    }
+    showToast(`印刷待ち ${printItems.length}件のまとめPDFを開きました`);
+  }
+
+  function rebuildOrgPromptModal() {
+    const out = document.getElementById('org-prompt-output');
+    const chars = document.getElementById('org-prompt-chars');
+    const anon = document.getElementById('org-anonymize-chk');
+    const note = document.getElementById('org-user-note');
+    if (!out || !currentOrgBall) return;
+
+    const allCases = window.__casesApi && typeof window.__casesApi.getCases === 'function'
+      ? window.__casesApi.getCases()
+      : [];
+    const targetCase = allCases.find(c => c.no === currentOrgBall.caseNo) || {
+      no: currentOrgBall.caseNo,
+      name: currentOrgBall.nm,
+      ps: currentOrgBall.t,
+    };
+    const relNos = Array.isArray(currentOrgBall.relatedNos) ? currentOrgBall.relatedNos : [];
+    const relatedCases = allCases.filter(c => relNos.includes(c.no) || (targetCase.snd && c.snd === targetCase.snd && c.no !== targetCase.no));
+
+    const prompt = window.AkashiEngine && typeof window.AkashiEngine.buildRelationOrgPrompt === 'function'
+      ? window.AkashiEngine.buildRelationOrgPrompt(targetCase, relatedCases, {
+          anonymize: anon ? anon.checked : true,
+          taskTitle: currentOrgTaskTitle,
+          userNote: note ? note.value : '',
+        })
+      : `${currentOrgBall.no} ${currentOrgBall.nm} の関係整理メモ`;
+
+    out.value = prompt;
+    if (chars) chars.textContent = `約 ${prompt.length.toLocaleString('ja-JP')}文字`;
+  }
+
+  function openTaskOrgPromptModal(ball, taskTitle) {
+    currentOrgBall = ball;
+    currentOrgTaskTitle = taskTitle || ball.t;
+    const titleEl = document.getElementById('org-prompt-title');
+    const subEl = document.getElementById('org-prompt-sub');
+    const noteEl = document.getElementById('org-user-note');
+    if (titleEl) titleEl.textContent = `関係整理プロンプト（${ball.no}）`;
+    if (subEl) subEl.textContent = `${ball.nm}＋関連アカウントを整理`;
+    if (noteEl) noteEl.value = '';
+    rebuildOrgPromptModal();
+    const modal = document.getElementById('task-org-prompt-modal');
+    if (modal) modal.classList.add('active');
+  }
+
+  window.closeTaskOrgPromptModal = function() {
+    const modal = document.getElementById('task-org-prompt-modal');
+    if (modal) modal.classList.remove('active');
+  };
+
+  window.copyTaskOrgPrompt = function() {
+    const out = document.getElementById('org-prompt-output');
+    const text = out ? out.value.trim() : '';
+    if (!text) return;
+    copyTextSafe(text).then(() => {
+      showToast('関係整理プロンプトをコピーしました！外部AIに貼り付けて壁打ちできます');
+    });
+  };
+
+  window.launchTaskOrgAi = function(provider) {
+    const out = document.getElementById('org-prompt-output');
+    const text = out ? out.value.trim() : '';
+    if (!text) return;
+    copyTextSafe(text).then(() => {
+      const encoded = encodeURIComponent(text);
+      const useQuery = encoded.length < 3600;
+      let url = 'https://chatgpt.com/';
+      let name = 'ChatGPT';
+      if (provider === 'chatgpt') {
+        name = 'ChatGPT';
+        url = useQuery ? `https://chatgpt.com/?q=${encoded}` : 'https://chatgpt.com/';
+      } else if (provider === 'claude') {
+        name = 'Claude';
+        url = useQuery ? `https://claude.ai/new?q=${encoded}` : 'https://claude.ai/new';
+      } else if (provider === 'gemini') {
+        name = 'Gemini';
+        url = 'https://gemini.google.com/app';
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast(`プロンプトをコピーしました！${name}で関係整理を始められます`);
+    });
+  };
+
+  const orgAnonChk = document.getElementById('org-anonymize-chk');
+  const orgNoteInp = document.getElementById('org-user-note');
+  const orgOutArea = document.getElementById('org-prompt-output');
+  if (orgAnonChk) orgAnonChk.addEventListener('change', rebuildOrgPromptModal);
+  if (orgNoteInp) orgNoteInp.addEventListener('input', rebuildOrgPromptModal);
+  if (orgOutArea) orgOutArea.addEventListener('input', () => {
+    const chars = document.getElementById('org-prompt-chars');
+    if (chars) chars.textContent = `約 ${orgOutArea.value.length.toLocaleString('ja-JP')}文字`;
+  });
+
+  const scanFileInput = document.getElementById('task-scan-file-input');
+  if (scanFileInput) {
+    scanFileInput.addEventListener('change', () => {
+      const f = scanFileInput.files && scanFileInput.files[0];
+      if (!f || !pendingScanTarget) return;
+      const { ballNo, stepIdx } = pendingScanTarget;
+      pendingScanTarget = null;
+      const b = B.find(x => x.no === ballNo);
+      if (b && b.st[stepIdx]) {
+        b.st[stepIdx][2] = true;
+        b.st[stepIdx][3] = Date.now();
+        renderAll();
+        showToast(`「${f.name}」を読み込みました（${b.no} 完了チェック済）`);
+      }
+      scanFileInput.value = '';
+    });
+  }
+
+  function buildTaskActionButtons(kind, b, stepIdx) {
+    if (kind === 'print') {
+      return `
+        <button type="button" class="sr-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('fileText', 'xs')}書類を開く</button>
+      `;
+    }
+    if (kind === 'sign') {
+      return `
+        <button type="button" class="sr-act-btn" data-act="open-docs" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('fileText', 'xs')}書類を確認</button>
+      `;
+    }
+    if (kind === 'scan') {
+      return `
+        <button type="button" class="sr-act-btn" data-act="open-recv" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('link', 'xs')}資料・URLを開く</button>
+        <button type="button" class="sr-act-btn accent" data-act="upload-scan" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('upload', 'xs')}読み込んで提出</button>
+      `;
+    }
+    if (kind === 'shot') {
+      return `
+        <button type="button" class="sr-act-btn accent" data-act="open-url" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('external', 'xs')}投稿URLへ飛ぶ</button>
+        <button type="button" class="sr-act-btn" data-act="capture-url" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('camera', 'xs')}魚拓を撮る</button>
+      `;
+    }
+    if (kind === 'org') {
+      return `
+        <button type="button" class="sr-act-btn" data-act="open-rel" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('users', 'xs')}関係アカウント</button>
+        <button type="button" class="sr-act-btn accent" data-act="org-prompt" data-no="${b.no}" data-i="${stepIdx}">${uiIcon('sparkles', 'xs')}整理プロンプト</button>
+      `;
+    }
+    return '';
+  }
+
   function renderTasksInto(containerId, badgeId, isTaskTab) {
     const el = document.getElementById(containerId);
     if (!el) return;
@@ -1805,7 +2049,19 @@ function initBallsAndTasks() {
       left += rest;
       const visible = it.filter(([b, i]) => !isHiddenStep(b.st[i]));
       if (!visible.length) return '';
-      return `<div class="sr-tg"><div class="sr-th"><span class="ic">${ic}</span>${nm}<em class="${rest ? 'left' : ''}">${rest ? `のこり${rest}` : '完了 ✓'}</em></div>${visible.map(([b, i]) => `<div class="sr-stp${b.st[i][2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}"><span class="ck">✓</span><span class="sr-stp-lbl"><span>${b.st[i][1]}</span><small>${b.no} ${b.nm}</small></span></div>`).join('')}</div>`;
+      const headBatchBtn = k === 'print' && rest > 0
+        ? `<button type="button" class="sr-th-act" data-batch="print-pdf">${uiIcon('printer', 'xs')}まとめてPDF出力</button>`
+        : '';
+      return `<div class="sr-tg">
+        <div class="sr-th"><span class="ic">${ic}</span><span>${nm}</span>${headBatchBtn}<em class="${rest ? 'left' : ''}">${rest ? `のこり${rest}` : '完了 ✓'}</em></div>
+        ${visible.map(([b, i]) => {
+          const acts = buildTaskActionButtons(k, b, i);
+          return `<div class="sr-stp-wrap">
+            <div class="sr-stp${b.st[i][2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}"><span class="ck">✓</span><span class="sr-stp-lbl"><span>${b.st[i][1]}</span><small>${b.no} ${b.nm}</small></span></div>
+            ${acts ? `<div class="sr-stp-acts">${acts}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
     }).join('');
     el.innerHTML = h || `<div class="sr-tdone">${uiIcon('checkCircle', 'sm')}いまやることはありません</div>`;
     const badge = document.getElementById(badgeId);
@@ -1823,6 +2079,47 @@ function initBallsAndTasks() {
         else msgEl.textContent = `のこり${left}つ。1つずつ進めよう`;
       }
     }
+
+    el.querySelectorAll('.sr-th-act[data-batch="print-pdf"]').forEach(btn => {
+      btn.onclick = e => { e.stopPropagation(); exportBatchPrintPdf(); };
+    });
+
+    el.querySelectorAll('.sr-act-btn').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        const b = B.find(y => y.no === btn.dataset.no);
+        const stepIdx = Number(btn.dataset.i);
+        if (!b) return;
+        const stepTitle = b.st[stepIdx] ? b.st[stepIdx][1] : b.t;
+        if (act === 'open-docs') {
+          openTaskCaseTab(b.caseNo, 'docs');
+        } else if (act === 'open-recv') {
+          openTaskCaseTab(b.caseNo, 'docs');
+          showToast(`${b.no} の弁護士送付資料・URLを開きました`);
+        } else if (act === 'upload-scan') {
+          if (scanFileInput) {
+            pendingScanTarget = { ballNo: b.no, stepIdx };
+            scanFileInput.click();
+          }
+        } else if (act === 'open-url') {
+          const allCases = window.__casesApi && typeof window.__casesApi.getCases === 'function' ? window.__casesApi.getCases() : [];
+          const cObj = allCases.find(c => c.no === b.caseNo);
+          const url = b.postUrl || (cObj && cObj.url) || 'https://x.com/';
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast(`${b.no} の投稿URLを開きました`);
+        } else if (act === 'capture-url') {
+          const allCases = window.__casesApi && typeof window.__casesApi.getCases === 'function' ? window.__casesApi.getCases() : [];
+          const cObj = allCases.find(c => c.no === b.caseNo);
+          const url = b.postUrl || (cObj && cObj.url) || '';
+          openUrlCaptureModal(url);
+        } else if (act === 'open-rel') {
+          openTaskCaseTab(b.caseNo, 'account');
+        } else if (act === 'org-prompt') {
+          openTaskOrgPromptModal(b, stepTitle);
+        }
+      };
+    });
 
     el.querySelectorAll('.sr-stp').forEach(x => {
       x.onclick = () => {
