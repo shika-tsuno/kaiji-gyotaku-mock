@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201k">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201o">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201p">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -304,14 +304,11 @@
           </div>
         </div>
 
-        <!-- 3 & 4. 2週間カレンダー＋直近の期日（統合フロートカード） -->
+        <!-- 3 & 4. 2週間カレンダー＋直近の期日（簡素版・統合フロートカード） -->
         <div class="hv2-float-wrap" id="home-calendar-sec">
-          <div class="hv2-float-card">
+          <div class="hv2-float-card hv2-cal-compact">
             <div class="hv2-cal-top">
-              <div class="hv2-cal-title-wrap">
-                <div class="hv2-cal-month" id="home-cal-month">2026年12月</div>
-                <span class="hv2-cal-subpill">2週間</span>
-              </div>
+              <div class="hv2-cal-month" id="home-cal-month">2026年12月</div>
               <button type="button" class="hv2-link" onclick="openCalendarPage()">すべて見る ›</button>
             </div>
             <div class="hv2-cal-dow">
@@ -418,19 +415,41 @@
         <div class="hv2-sec">
           <div class="hv2-hd">
             <b>開示検討リスト</b>
-            <button type="button" class="hv2-link" onclick="handleTabClick('tasks')">詳細こちら ›</button>
+            <button type="button" class="hv2-link" onclick="openCasesByStatus('開示検討中')">詳細 ›</button>
           </div>
-          <div class="hv2-row" onclick="handleTabClick('tasks')">
+          <div class="hv2-row" onclick="openCasesByStatus('開示検討中')">
             <div class="hv2-row-l">
               <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>@target_acc（過去投稿を調査中）</div>
               <div class="hv2-row-s">やっつけたい垢・他3件</div>
             </div>
             <span class="hv2-pill">調査中</span>
           </div>
-          <div class="hv2-row" onclick="handleTabClick('tasks')">
+          <div class="hv2-row" onclick="openCasesByStatus('開示検討中')">
             <div class="hv2-row-l">
               <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>「詐欺師」断定投稿</div>
               <div class="hv2-row-s">開示できそう・弁護士相談予定</div>
+            </div>
+            <span class="hv2-pill gray">候補</span>
+          </div>
+        </div>
+
+        <!-- 7-B. 再挑戦リスト -->
+        <div class="hv2-sec">
+          <div class="hv2-hd">
+            <b>再挑戦リスト</b>
+            <button type="button" class="hv2-link" onclick="openCasesByStatus('止まった')">詳細 ›</button>
+          </div>
+          <div class="hv2-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(8) : openCasesByStatus('止まった')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>#08 匿名レス512（別投稿2件あり）</div>
+              <div class="hv2-row-s">プロバイダ却下・保存期間内の新しい投稿で再挑戦可</div>
+            </div>
+            <span class="hv2-pill">再挑戦可</span>
+          </div>
+          <div class="hv2-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(12) : openCasesByStatus('止まった')">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>#12 wtp（同アカウント別投稿3件）</div>
+              <div class="hv2-row-s">別表現の投稿で権利侵害を補強して再申請候補</div>
             </div>
             <span class="hv2-pill gray">候補</span>
           </div>
@@ -2544,9 +2563,9 @@
 <!-- トースト表示 -->
 <div id="toast" class="toast-msg"></div>
 
-<script src="js/akashi-engine.js?v=20261201o"></script>
+<script src="js/akashi-engine.js?v=20261201p"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201o"></script>
+<script src="js/app.js?v=20261201p"></script>
 
 </body>
 </html>

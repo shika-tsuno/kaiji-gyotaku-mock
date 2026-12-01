@@ -1070,6 +1070,20 @@ function initCasesView() {
         1: { date: '11/2', memo: '投稿証拠の整理・陳述書の準備を進行中' }
       }
     },
+    {
+      no: 13, name: '@target_acc', sv: 'X', id: '@target_acc', st: '開示検討中', date: '2026-11-26',
+      post: 'やっつけたい垢・過去投稿を調査中（他3件）…', snd: '', pv: '', step: 1, k: 'warn',
+      ps: '開示検討中（過去投稿を調査中）',
+      reason: '名誉毀損',
+      milestones: { 1: { date: '11/26', memo: '過去投稿を調査中。開示対象とするか検討中' } }
+    },
+    {
+      no: 14, name: '「詐欺師」断定投稿', sv: 'X', id: '@anti_sub99', st: '開示検討中', date: '2026-11-28',
+      post: 'こいつは完全な詐欺師、関わると被害にあう…', snd: '', pv: '', step: 1, k: 'warn',
+      ps: '開示検討中（弁護士相談予定）',
+      reason: '名誉毀損',
+      milestones: { 1: { date: '11/28', memo: '開示できそうな候補投稿。次回弁護士へ相談予定' } }
+    },
   ];
 
   // localStorageに保存された追加案件を復元
@@ -1100,7 +1114,7 @@ function initCasesView() {
 
   const pad = n => '#' + String(n).padStart(2, '0');
   const ICON = { warn: '● ', go: '→ ', done: '✓ ', stop: '■ ' };
-  const ST = ['依頼者待ち', '準備中', '進行中', '終了', '止まった'];
+  const ST = ['開示検討中', '依頼者待ち', '準備中', '進行中', '終了', '止まった'];
   const SVN = { X: '𝕏 (Twitter)', '5ch': '5ちゃんねる' };
   const GROUPS = [['sv', '媒体別'], ['st', '進捗別'], ['pv', 'プロバイダ別'], ['date', '月別'], ['snd', '発信者別']];
   const SORTS = [['no', 'No.'], ['date', '投稿日'], ['name', '名前'], ['step', '進捗'], ['st', '状態']];
@@ -1268,6 +1282,25 @@ function initCasesView() {
       populatePostDetail(d);
       switchView('view-post-detail', true);
       switchKarteTab('post');
+    },
+    openStatusGroup(statusName) {
+      G = 'st';
+      closed.clear();
+      if ($('c33-q')) $('c33-q').value = '';
+      if ($('c33-from')) $('c33-from').value = '';
+      if ($('c33-to')) $('c33-to').value = '';
+      renderChips();
+      renderList();
+      handleTabClick('cases');
+      setTimeout(() => {
+        const hdr = Array.from(document.querySelectorAll('#c33-list .c33-gh'))
+          .find(el => el.dataset.k === statusName);
+        if (hdr) {
+          hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          hdr.classList.add('is-focus-flash');
+          setTimeout(() => hdr.classList.remove('is-focus-flash'), 1600);
+        }
+      }, 80);
     },
     applyProgressUpdate(caseNo, { stepVal, dateLabel, memo, next }) {
       const d = D.find(x => x.no === Number(caseNo));
@@ -4206,6 +4239,14 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closeMediaScheduleModal = function () {
     const modal = document.getElementById("media-schedule-modal");
     if (modal) modal.classList.remove("active");
+  };
+
+  window.openCasesByStatus = function (statusName) {
+    if (window.__casesApi && typeof window.__casesApi.openStatusGroup === 'function') {
+      window.__casesApi.openStatusGroup(statusName);
+    } else {
+      handleTabClick('cases');
+    }
   };
 
   window.__refreshAnalyticsMediaSchedule = renderAnalyticsMediaSchedule;

@@ -970,6 +970,7 @@
     };
 
     for (const c of list) {
+      if (String(c.st || c.status || "") === "開示検討中") continue;
       const label = normMedia(c);
       if (!buckets.has(label)) {
         buckets.set(label, { media: label, requested: 0, disclosed: 0, failed: 0, recovered: 0 });
