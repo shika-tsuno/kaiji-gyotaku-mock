@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201k">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201p">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201q">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -372,11 +372,12 @@
             <button type="button" class="hv2-link" onclick="handleTabClick('analytics')">分析へ ›</button>
           </div>
           <div class="hv2-gbar-legend" aria-label="グラフ凡例">
-            <span class="hv2-gbar-leg"><i class="req"></i>依頼件数</span>
             <span class="hv2-gbar-leg"><i class="ok"></i>開示成功</span>
+            <span class="hv2-gbar-leg"><i class="ing"></i>進行中</span>
+            <span class="hv2-gbar-leg"><i class="fail"></i>開示失敗</span>
             <span class="hv2-gbar-leg"><i class="rec"></i>回収件数</span>
           </div>
-          <div id="home-media-grouped-chart" class="hv2-gbar-chart"></div>
+          <div id="home-media-grouped-chart" class="hv2-mstack-list"></div>
         </div>
 
         <!-- 6-B. 開示通った件数 ＆ 権利侵害の理由（2つ並び円グラフ） -->
@@ -2565,7 +2566,7 @@
 
 <script src="js/akashi-engine.js?v=20261201p"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201p"></script>
+<script src="js/app.js?v=20261201q"></script>
 
 </body>
 </html>

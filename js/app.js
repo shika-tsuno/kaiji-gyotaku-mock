@@ -4113,34 +4113,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const cases = window.__casesApi && typeof window.__casesApi.getCases === "function"
       ? window.__casesApi.getCases()
       : (engine.DEFAULT_SAMPLE_CASES || []);
-    const { groups, maxVal } = engine.computeMediaGroupedStats(cases);
+    const { groups } = engine.computeMediaGroupedStats(cases);
     if (!groups.length) {
       host.innerHTML = '<div style="font-size:12px; color:#9B8FB2; padding:12px 0; text-align:center;">データがありません</div>';
       return;
     }
-    const barH = (v) => (v <= 0 ? 16 : Math.max(22, Math.round((v / maxVal) * 88)));
-    const gridHtml = groups.map((g) => {
+    host.innerHTML = groups.map((g) => {
       const base = g.requested || 1;
-      const pct = (v) => Math.round((v / base) * 100);
-      const cols = [
-        { cls: "req", val: g.requested, p: g.requested > 0 ? 100 : 0, title: "依頼件数" },
-        { cls: "ok", val: g.disclosed, p: pct(g.disclosed), title: "開示成功" },
-        { cls: "fail", val: g.failed, p: pct(g.failed), title: "開示失敗" },
-        { cls: "rec", val: g.recovered, p: pct(g.recovered), title: "回収件数" },
-      ];
-      return `<div class="hv2-gbar-group" onclick="handleTabClick('analytics')" title="${escapeHtmlSafe(g.media)}：依頼${g.requested}件 / 開示成功${g.disclosed}件(${pct(g.disclosed)}%) / 開示失敗${g.failed}件(${pct(g.failed)}%) / 回収${g.recovered}件(${pct(g.recovered)}%)">
-        <div class="hv2-gbar-bars">
-          ${cols.map((c) => `
-            <div class="hv2-gbar-col" aria-label="${escapeHtmlSafe(g.media)} ${c.title} ${c.val}件 ${c.p}%">
-              <span class="hv2-gbar-val${c.val === 0 ? " is-zero" : ""}">${c.val}</span>
-              <div class="hv2-gbar-bar ${c.cls}${c.val === 0 ? " is-zero" : ""}" style="height:${barH(c.val)}px;"><span class="hv2-gbar-pct">${c.p}%</span></div>
-            </div>
-          `).join("")}
+      const inProg = Math.max(0, g.requested - g.disclosed - g.failed);
+      const okPct = Math.round((g.disclosed / base) * 100);
+      const failPct = Math.round((g.failed / base) * 100);
+      const recPct = Math.round((g.recovered / base) * 100);
+      const ingPct = Math.max(0, 100 - okPct - failPct);
+      const segs = [
+        { cls: "ok", pct: okPct, cnt: g.disclosed },
+        { cls: "ing", pct: ingPct, cnt: inProg },
+        { cls: "fail", pct: failPct, cnt: g.failed },
+      ].filter((s) => s.cnt > 0 && s.pct > 0);
+
+      return `<div class="hv2-mstack-item" onclick="handleTabClick('analytics')">
+        <div class="hv2-mstack-top">
+          <span class="hv2-mstack-name">${escapeHtmlSafe(g.media)}</span>
+          <span class="hv2-mstack-total">依頼 <strong>${g.requested}件</strong></span>
+        </div>
+        <div class="hv2-mstack-bar" aria-label="${escapeHtmlSafe(g.media)} 内訳">
+          ${segs.map((s) => `<span class="hv2-mstack-seg ${s.cls}" style="width:${s.pct}%;">${s.pct >= 14 ? s.pct + "%" : ""}</span>`).join("")}
+        </div>
+        <div class="hv2-mstack-stats">
+          <span class="hv2-mstack-stat ok"><i class="hv2-mstack-dot ok"></i>成功 <b>${g.disclosed}件</b>(${okPct}%)</span>
+          <span class="hv2-mstack-stat"><i class="hv2-mstack-dot fail"></i>失敗 <b>${g.failed}件</b>(${failPct}%)</span>
+          <span class="hv2-mstack-stat rec"><i class="hv2-mstack-dot rec"></i>回収 <b>${g.recovered}件</b>(${recPct}%)</span>
         </div>
       </div>`;
     }).join("");
-    const labelsHtml = groups.map((g) => `<div class="hv2-gbar-lbl">${escapeHtmlSafe(g.media)}</div>`).join("");
-    host.innerHTML = `<div class="hv2-gbar-grid">${gridHtml}</div><div class="hv2-gbar-labels">${labelsHtml}</div>`;
   }
 
   window.__refreshHomeMediaGroupedChart = renderHomeMediaGroupedChart;
