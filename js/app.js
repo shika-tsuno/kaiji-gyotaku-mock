@@ -374,6 +374,133 @@ function goBackView() {
   });
 }
 
+/* 左から右へのフリック／スワイプで前の画面へ戻る */
+function initSwipeBackGesture() {
+  const appEl = document.getElementById('app-container') || document.body;
+  if (!appEl) return;
+
+  let indicator = document.getElementById('swipe-back-indicator');
+  if (!indicator) {
+    indicator = document.createElement('div');
+    indicator.id = 'swipe-back-indicator';
+    indicator.className = 'swipe-back-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>';
+    document.body.appendChild(indicator);
+  }
+
+  let tracking = false;
+  let locked = null; // 'back' | 'vertical' | null
+  let startX = 0;
+  let startY = 0;
+  let lastDx = 0;
+  let startTime = 0;
+  let activePage = null;
+
+  function canSwipeBack() {
+    return viewHistory.length > 0 || !MAIN_VIEW_IDS.has(currentViewId);
+  }
+
+  function hasHorizontallyScrolledAncestor(el) {
+    let cur = el;
+    while (cur && cur !== appEl && cur !== document.body) {
+      if (cur.scrollWidth > cur.clientWidth + 4 && cur.scrollLeft > 0) {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function resetVisual() {
+    indicator.classList.remove('show', 'ready');
+    indicator.style.transform = 'translate3d(-44px, -50%, 0)';
+    if (activePage) {
+      activePage.style.transition = 'transform 0.2s ease';
+      activePage.style.transform = '';
+      const targetPage = activePage;
+      setTimeout(() => {
+        if (targetPage) targetPage.style.transition = '';
+      }, 220);
+      activePage = null;
+    }
+    tracking = false;
+    locked = null;
+    lastDx = 0;
+  }
+
+  appEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (!canSwipeBack()) return;
+    if (document.querySelector('.modal-overlay.active, .media-lightbox.active')) return;
+
+    const target = e.target;
+    if (target && target.closest('.sr-court, input, textarea, select, [contenteditable]')) return;
+    if (hasHorizontallyScrolledAncestor(target)) return;
+
+    const t = e.touches[0];
+    const rect = appEl.getBoundingClientRect();
+    const relX = t.clientX - rect.left;
+    // 左端〜中央寄りからの左→右フリックを受け付け
+    if (relX < 0 || relX > rect.width * 0.65) return;
+
+    tracking = true;
+    locked = null;
+    startX = t.clientX;
+    startY = t.clientY;
+    lastDx = 0;
+    startTime = performance.now();
+    activePage = document.querySelector('.view-page.active');
+  }, { passive: true });
+
+  appEl.addEventListener('touchmove', (e) => {
+    if (!tracking || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (!locked) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (dx > 0 && dx > Math.abs(dy) * 1.35) {
+        locked = 'back';
+        if (activePage) activePage.style.transition = 'none';
+      } else {
+        locked = 'vertical';
+        tracking = false;
+        return;
+      }
+    }
+
+    if (locked === 'back') {
+      lastDx = Math.max(0, dx);
+      const progress = Math.min(1, lastDx / 68);
+      const tx = -44 + progress * 44;
+      indicator.classList.add('show');
+      indicator.classList.toggle('ready', lastDx >= 68);
+      indicator.style.transform = `translate3d(${tx.toFixed(1)}px, -50%, 0)`;
+      if (activePage) {
+        const shift = Math.min(lastDx * 0.25, 42);
+        activePage.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+      }
+    }
+  }, { passive: true });
+
+  appEl.addEventListener('touchend', () => {
+    if (!tracking) return;
+    const dt = Math.max(1, performance.now() - startTime);
+    const velocity = lastDx / dt;
+    const shouldGoBack = locked === 'back' && (lastDx >= 68 || (lastDx >= 40 && velocity >= 0.42));
+    resetVisual();
+    if (shouldGoBack) {
+      goBackView();
+    }
+  }, { passive: true });
+
+  appEl.addEventListener('touchcancel', () => {
+    if (tracking) resetVisual();
+  }, { passive: true });
+}
+
 function handleTabClick(tabName) {
   document.querySelectorAll('.tab-item').forEach(el => {
     el.classList.toggle('active', el.getAttribute('data-tab') === tabName);
@@ -2899,6 +3026,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAnalyticsCharts();
   initUndisclosedAiStudio();
   initCalendarViews();
+  initSwipeBackGesture();
 
   // スプレッドシート連携＆フォーマットプレビュー初期化
   loadGsConfig();

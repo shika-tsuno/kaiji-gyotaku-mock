@@ -6474,3 +6474,43 @@ textarea.is-error {
   font-size: 11px;
   color: var(--sys-label-tertiary, #9B8FB2);
 }
+
+/* =========================================================
+   左→右フリック戻る（スワイプバック）インジケーター
+   ========================================================= */
+.swipe-back-indicator {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translate3d(-44px, -50%, 0);
+  width: 36px;
+  height: 44px;
+  border-radius: 0 22px 22px 0;
+  background: rgba(59, 48, 84, 0.86);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(59, 48, 84, 0.22);
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.swipe-back-indicator.show {
+  opacity: 1;
+}
+.swipe-back-indicator.ready {
+  background: var(--color-accent, #C2432A);
+  box-shadow: 0 4px 16px rgba(194, 67, 42, 0.34);
+}
+.swipe-back-indicator svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-left: -2px;
+}
