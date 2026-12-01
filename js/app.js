@@ -2745,24 +2745,28 @@ function initCalendarViews() {
   let viewMonth = today.getMonth(); // 0-indexed
   let selectedYmd = todayYmd;
 
-  function buildEventRow(ev) {
-    const dt = parseYmd(ev.ymd);
-    const m = dt.getMonth() + 1;
-    const d = dt.getDate();
-    const w = DOWS[dt.getDay()];
+  function buildEventTable(list, highlightSelected) {
+    if (!list.length) return '';
     return `
-      <div class="hv2-row hv2-due-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(${ev.caseNo}) : handleTabClick('cases')">
-        <div class="hv2-date-box${ev.urgent ? ' urgent' : ''}">
-          <span class="hv2-date-m">${m}月</span>
-          <strong class="hv2-date-d">${d}</strong>
-          <span class="hv2-date-w">${w}</span>
-        </div>
-        <div class="hv2-row-l">
-          <div class="hv2-row-t">${escapeHtmlSafe(ev.title)}</div>
-          <div class="hv2-row-s">${escapeHtmlSafe(ev.sub)}</div>
-        </div>
-        <span class="hv2-pill${ev.urgent ? '' : ' gray'}">${escapeHtmlSafe(ev.tag)}</span>
-      </div>
+      <table class="cal-tbl">
+        <thead>
+          <tr><th>日付</th><th>内容</th><th>案件</th><th>種別</th></tr>
+        </thead>
+        <tbody>
+          ${list.map(ev => {
+            const dt = parseYmd(ev.ymd);
+            const dateStr = `${dt.getMonth() + 1}/${dt.getDate()}(${DOWS[dt.getDay()]})`;
+            const caseCode = '#' + String(ev.caseNo).padStart(2, '0');
+            const isSelRow = highlightSelected && ev.ymd === selectedYmd;
+            return `<tr class="${isSelRow ? 'is-sel' : ''}" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(${ev.caseNo}) : handleTabClick('cases')">
+              <td class="c-dt${ev.urgent ? ' urgent' : ''}">${dateStr}</td>
+              <td>${escapeHtmlSafe(ev.title)}</td>
+              <td class="c-no">${caseCode}</td>
+              <td class="c-tag${ev.urgent ? ' urgent' : ''}">${escapeHtmlSafe(ev.tag)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
     `;
   }
 
@@ -2838,7 +2842,7 @@ function initCalendarViews() {
     if (dayBox) {
       const list = eventsByYmd.get(selectedYmd) || [];
       dayBox.innerHTML = list.length
-        ? list.map(buildEventRow).join('')
+        ? buildEventTable(list, false)
         : '<div class="hv2-cal-empty">この日の期日・予定はありません</div>';
     }
 
@@ -2848,7 +2852,7 @@ function initCalendarViews() {
     if (monthHead) monthHead.textContent = `${viewMonth + 1}月の期日・予定（${monthEvents.length}件）`;
     if (monthBox) {
       monthBox.innerHTML = monthEvents.length
-        ? monthEvents.map(buildEventRow).join('')
+        ? buildEventTable(monthEvents, true)
         : '<div class="hv2-cal-empty">この月に登録されている期日・予定はありません</div>';
     }
   }

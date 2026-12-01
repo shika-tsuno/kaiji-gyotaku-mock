@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201g">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201h">
+<link rel="stylesheet" href="css/home-v2.css?v=20261201i">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -554,7 +554,7 @@
           <div id="task-list"></div>
         </div>
 
-        <!-- カレンダー＋予定（カード型・非フラット） -->
+        <!-- カレンダー＋予定（非フラット・1枚カード型） -->
         <div id="task-calendar-section" class="cal-cards-tray">
           <div class="cal-card">
             <div class="cal-card-top">
@@ -574,20 +574,20 @@
               <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
             </div>
             <div class="hv2-cal-grid" id="full-cal-grid"></div>
-          </div>
 
-          <div class="cal-card">
-            <div class="cal-card-hd">
-              <b id="cal-day-heading">選択した日の予定</b>
+            <div class="cal-subsec">
+              <div class="cal-card-hd">
+                <b id="cal-day-heading">選択した日の予定</b>
+              </div>
+              <div id="cal-day-events"></div>
             </div>
-            <div id="cal-day-events"></div>
-          </div>
 
-          <div class="cal-card">
-            <div class="cal-card-hd">
-              <b id="cal-month-heading">今月の期日・予定</b>
+            <div class="cal-subsec">
+              <div class="cal-card-hd">
+                <b id="cal-month-heading">今月の期日・予定</b>
+              </div>
+              <div id="cal-month-events"></div>
             </div>
-            <div id="cal-month-events"></div>
           </div>
         </div>
 
@@ -2503,7 +2503,7 @@
 
 <script src="js/akashi-engine.js?v=20261201e"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201h"></script>
+<script src="js/app.js?v=20261201i"></script>
 
 </body>
 </html>
