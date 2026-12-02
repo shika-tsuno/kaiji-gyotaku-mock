@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261201t">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261201q">
+<link rel="stylesheet" href="css/home-v2.css?v=20261202a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -106,32 +106,16 @@
           </div>
         </div>
 
-        <!-- 別の投稿で再挑戦できるかもカード -->
-        <div class="sr-card retry" id="an-retry-card">
-          <div class="sr-hd">
-            <b>別の投稿で再挑戦できるかも</b>
-            <span class="sr-badge" style="background:#5A4E52">2</span>
-          </div>
-          <div class="sr-rl">開示が却下された案件でも、同じ相手の<b>別の投稿</b>なら開示が通ることがあります。</div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-why court">裁判所</span>
-            <div class="sr-tx">
-              <b>#12 とおりすがりC</b>
-              <small>却下理由：権利侵害が明らかとはいえない</small>
-              <small class="sr-alt">同じアカウントの別の投稿 <em>3件</em> を保存済み</small>
+        <!-- 再挑戦できるかも（タスクページの再挑戦リストへ誘導） -->
+        <div class="sr-card retry an-retry-banner" id="an-retry-card" onclick="openTaskRetryList()" role="button" tabindex="0">
+          <div>
+            <div class="an-retry-banner-l">
+              <b>再挑戦できるかも</b>
+              <span class="sr-badge" style="background:#C2432A;">3</span>
             </div>
-            <span class="sr-chev">›</span>
+            <div class="an-retry-banner-sub">別投稿・スマホ回線投稿・判明した電話/メアドからの追跡</div>
           </div>
-          <div class="sr-row-item" onclick="handleTabClick('cases')">
-            <span class="sr-why pv">プロバイダ</span>
-            <div class="sr-tx">
-              <b>#08 匿名レス512</b>
-              <small>却下理由：通信記録の保存期間切れ</small>
-              <small class="sr-alt">同じ人の新しい投稿 <em>2件</em>（記録が残っている期間内）</small>
-            </div>
-            <span class="sr-chev">›</span>
-          </div>
-          <div class="sr-rbtn soft" onclick="handleTabClick('cases')">別の投稿を選んで再挑戦する ›</div>
+          <span class="an-retry-all-link">すべて見る ›</span>
         </div>
 
         <!-- 媒体別の依頼〜開示までにかかる平均スケジュール感 -->
@@ -437,25 +421,25 @@
           </div>
         </div>
 
-        <!-- 7. 開示検討リスト -->
+        <!-- 7. 開示検討リスト（弁護士へ開示可否を相談・回答待ち） -->
         <div class="hv2-sec" id="home-review-sec">
           <div class="hv2-hd">
-            <b>開示検討リスト</b>
+            <b>開示検討待ち</b>
             <button type="button" class="hv2-link" onclick="openCasesByStatus('開示検討中')">詳細 ›</button>
           </div>
           <div class="hv2-row" onclick="openCasesByStatus('開示検討中')">
             <div class="hv2-row-l">
-              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>@target_acc（過去投稿を調査中）</div>
-              <div class="hv2-row-s">やっつけたい垢・他3件</div>
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>@target_acc（開示できますか？相談済）</div>
+              <div class="hv2-row-s">URL・魚拓を送付済 · 弁護士の回答待ち</div>
             </div>
-            <span class="hv2-pill">調査中</span>
+            <span class="hv2-pill">回答待ち</span>
           </div>
           <div class="hv2-row" onclick="openCasesByStatus('開示検討中')">
             <div class="hv2-row-l">
               <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>「詐欺師」断定投稿</div>
-              <div class="hv2-row-s">開示できそう・弁護士相談予定</div>
+              <div class="hv2-row-s">名誉毀損で開示可か弁護士へ確認中</div>
             </div>
-            <span class="hv2-pill gray">候補</span>
+            <span class="hv2-pill gray">回答待ち</span>
           </div>
         </div>
 
@@ -463,21 +447,28 @@
         <div class="hv2-sec">
           <div class="hv2-hd">
             <b>再挑戦リスト</b>
-            <button type="button" class="hv2-link" onclick="openCasesByStatus('止まった')">詳細 ›</button>
+            <button type="button" class="hv2-link" onclick="openTaskRetryList()">詳細 ›</button>
           </div>
-          <div class="hv2-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(8) : openCasesByStatus('止まった')">
+          <div class="hv2-row" onclick="openTaskRetryList()">
             <div class="hv2-row-l">
-              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>#08 匿名レス512（別投稿2件あり）</div>
-              <div class="hv2-row-s">プロバイダ却下・保存期間内の新しい投稿で再挑戦可</div>
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C2432A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>#12 wtp（別投稿なら違法性ありかも）</div>
+              <div class="hv2-row-s">同アカウントの強い別投稿3件を保存済</div>
             </div>
-            <span class="hv2-pill">再挑戦可</span>
+            <span class="hv2-pill">別投稿</span>
           </div>
-          <div class="hv2-row" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(12) : openCasesByStatus('止まった')">
+          <div class="hv2-row" onclick="openTaskRetryList()">
             <div class="hv2-row-l">
-              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>#12 wtp（同アカウント別投稿3件）</div>
-              <div class="hv2-row-s">別表現の投稿で権利侵害を補強して再申請候補</div>
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B3054" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>#08 匿名レス512（スマホ回線の別投稿かも）</div>
+              <div class="hv2-row-s">フリーWi-Fi/VPNで停止 → 別投稿2件あり</div>
             </div>
-            <span class="hv2-pill gray">候補</span>
+            <span class="hv2-pill gray">別回線</span>
+          </div>
+          <div class="hv2-row" onclick="openTaskRetryList()">
+            <div class="hv2-row-l">
+              <div class="hv2-row-t" style="display:flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#24704F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>#09 匿名アカウントK（電話番号・メアド判明）</div>
+              <div class="hv2-row-s">連絡先から弁護士会照会等で本人特定を追跡</div>
+            </div>
+            <span class="hv2-pill gray">連絡先追跡</span>
           </div>
         </div>
 
@@ -533,21 +524,21 @@
           </div>
         </div>
 
-        <!-- 9. 開示検討待ちアカウント -->
+        <!-- 9. 開示検討待ちアカウント（弁護士へ開示可否を確認・回答待ち） -->
         <div class="hv2-sec">
           <div class="hv2-hd">
             <b>開示検討待ちアカウント</b>
-            <button type="button" class="hv2-add-pill" onclick="handleTabClick('tasks')">＋ 追加</button>
+            <button type="button" class="hv2-add-pill" onclick="openCasesByStatus('開示検討中')">一覧へ ›</button>
           </div>
           <table class="hv2-table">
             <thead>
-              <tr><th>アカウント</th><th>媒体</th><th>方針</th><th>状態</th></tr>
+              <tr><th>アカウント</th><th>媒体</th><th>相談内容</th><th>状態</th></tr>
             </thead>
             <tbody>
-              <tr onclick="handleTabClick('tasks')"><td>@target_acc</td><td>X</td><td>過去投稿調査</td><td>調査中</td></tr>
-              <tr onclick="handleTabClick('tasks')"><td>@anti_sub99</td><td>X</td><td>今後注視</td><td>監視中</td></tr>
-              <tr onclick="handleTabClick('tasks')"><td>スレ>>502</td><td>5ch</td><td>証拠分類</td><td>相談待ち</td></tr>
-              <tr onclick="handleTabClick('tasks')"><td>匿名レス88</td><td>掲示板</td><td>アウト確認</td><td>保全済</td></tr>
+              <tr onclick="openCasesByStatus('開示検討中')"><td>@target_acc</td><td>X</td><td>開示可否を確認中</td><td>弁護士回答待ち</td></tr>
+              <tr onclick="openCasesByStatus('開示検討中')"><td>@anti_sub99</td><td>X</td><td>「詐欺師」投稿確認</td><td>弁護士回答待ち</td></tr>
+              <tr onclick="openCasesByStatus('開示検討中')"><td>スレ&gt;&gt;502</td><td>5ch</td><td>名誉毀損の成否確認</td><td>弁護士回答待ち</td></tr>
+              <tr onclick="openCasesByStatus('開示検討中')"><td>匿名レス88</td><td>掲示板</td><td>追加投稿の相談済</td><td>回答確認済</td></tr>
             </tbody>
           </table>
         </div>
@@ -562,7 +553,8 @@
         <button type="button" class="c33-tab on" data-target="task-ballcard" onclick="jumpPageSubtab(this,'view-tasks','task-ballcard')">ボール持ち</button>
         <button type="button" class="c33-tab" data-target="task-card-sec" onclick="jumpPageSubtab(this,'view-tasks','task-card-sec')">タスク</button>
         <button type="button" class="c33-tab" data-target="task-calendar-section" onclick="jumpPageSubtab(this,'view-tasks','task-calendar-section')">カレンダー</button>
-        <button type="button" class="c33-tab" data-target="task-review-card" onclick="jumpPageSubtab(this,'view-tasks','task-review-card')">開示検討リスト</button>
+        <button type="button" class="c33-tab" data-target="task-review-card" onclick="jumpPageSubtab(this,'view-tasks','task-review-card')">開示検討待ち</button>
+        <button type="button" class="c33-tab" data-target="task-retry-card" onclick="jumpPageSubtab(this,'view-tasks','task-retry-card')">再挑戦リスト</button>
       </div>
       <div class="sr-body">
 
@@ -652,7 +644,7 @@
         <!-- 開示検討リスト -->
         <div class="sr-card" id="task-review-card">
           <div class="sr-hd">
-            <b style="flex:none;">開示検討リスト</b>
+            <b style="flex:none;">開示検討待ち（弁護士へ回答待ち）</b>
             <span class="sr-badge" id="review-count-badge">0</span>
             <button type="button" class="review-add-btn" onclick="toggleReviewForm()">＋ 追加</button>
           </div>
@@ -735,6 +727,44 @@
           </form>
 
           <div class="review-list" id="review-list"></div>
+        </div>
+
+        <!-- 再挑戦リスト（分析ページから移植：別投稿・スマホ回線・電話/メアド判明の追跡） -->
+        <div class="sr-card retry" id="task-retry-card">
+          <div class="sr-hd">
+            <b style="flex:none;">再挑戦リスト</b>
+            <span class="sr-badge" style="background:#C2432A;">3</span>
+            <span class="sr-hd-sub" style="margin-left:auto;">別投稿・別回線・連絡先追跡</span>
+          </div>
+          <div class="sr-rl">一度開示に失敗しても、<b>同じ相手の別投稿（違法性が強い／スマホ回線かも）</b>や、<b>判明した電話番号・メアド</b>から本人特定できる可能性があります。</div>
+          <div class="sr-row-item" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(12) : handleTabClick('cases')">
+            <span class="sr-why court">別投稿</span>
+            <div class="sr-tx">
+              <b>#12 wtp（同アカウント別投稿3件）</b>
+              <small>前回：裁判所却下（権利侵害の明白性が弱い）</small>
+              <small class="sr-alt">同じアカウントの強い表現の別投稿 <em>3件</em> で違法性が認められる可能性あり</small>
+            </div>
+            <span class="sr-chev">›</span>
+          </div>
+          <div class="sr-row-item" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(8) : handleTabClick('cases')">
+            <span class="sr-why pv">別回線</span>
+            <div class="sr-tx">
+              <b>#08 匿名レス512（スマホ回線の別投稿かも）</b>
+              <small>前回：フリーWi-Fi／VPN経由で特定不可</small>
+              <small class="sr-alt">別時間帯の投稿 <em>2件</em>（自宅回線やスマホ回線からの投稿の可能性あり）</small>
+            </div>
+            <span class="sr-chev">›</span>
+          </div>
+          <div class="sr-row-item" onclick="window.__casesApi ? window.__casesApi.openCaseByNo(9) : handleTabClick('cases')">
+            <span class="sr-why contact">電話・メール</span>
+            <div class="sr-tx">
+              <b>#09 匿名アカウントK（電話番号・メアドのみ判明）</b>
+              <small>前回：IPからは契約者に到達できず</small>
+              <small class="sr-alt">判明した <em>電話番号／メアド</em> から弁護士会照会等で本人特定できるか追跡中</small>
+            </div>
+            <span class="sr-chev">›</span>
+          </div>
+          <div class="sr-rbtn soft" onclick="openCasesByStatus('止まった')">停止中の案件一覧から再挑戦先を探す ›</div>
         </div>
       </div>
     </div>
@@ -2613,7 +2643,7 @@
 
 <script src="js/akashi-engine.js?v=20261201p"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261201t"></script>
+<script src="js/app.js?v=20261202a"></script>
 
 </body>
 </html>

@@ -572,10 +572,104 @@
 
 .task-tbl td.col-kind {
   white-space: nowrap;
+  width: 54px;
+  padding-right: 6px;
+}
+
+.task-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  background: var(--color-bg-subtle, #FAF5F2);
+  color: var(--color-text-primary, #3B3054);
+  border: 1px solid rgba(155, 143, 178, 0.28);
+}
+
+.task-kind-pill.k-print {
+  background: rgba(194, 67, 42, 0.09);
+  border-color: rgba(194, 67, 42, 0.28);
+  color: var(--color-accent, #C2432A);
+}
+
+.task-kind-pill.k-sign {
+  background: rgba(180, 112, 34, 0.10);
+  border-color: rgba(180, 112, 34, 0.28);
+  color: #9A5B06;
+}
+
+.task-kind-pill.k-scan {
+  background: rgba(45, 138, 98, 0.10);
+  border-color: rgba(45, 138, 98, 0.28);
+  color: #24704F;
+}
+
+.task-kind-pill.k-shot {
+  background: rgba(59, 48, 84, 0.08);
+  border-color: rgba(59, 48, 84, 0.24);
+  color: var(--color-text-primary, #3B3054);
+}
+
+.task-kind-pill.k-org {
+  background: rgba(114, 92, 168, 0.10);
+  border-color: rgba(114, 92, 168, 0.28);
+  color: #553E8C;
+}
+
+.task-row.is-done .task-kind-pill {
+  opacity: 0.45;
+}
+
+/* 分析ページの簡潔な「再挑戦できるかも すべて見る＞」バナー */
+.an-retry-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+}
+
+.an-retry-banner:active {
+  background: var(--color-bg-subtle, #FAF5F2);
+}
+
+.an-retry-banner-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.an-retry-banner-l b {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+}
+
+.an-retry-banner-sub {
   font-size: 11px;
-  font-weight: 700;
   color: var(--color-text-secondary, #7E7296);
-  width: 46px;
+  margin-top: 2px;
+}
+
+.an-retry-all-link {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-accent, #C2432A);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* タスクページの再挑戦リスト種別タグ */
+.sr-why.contact {
+  background: rgba(45, 138, 98, 0.12);
+  color: #24704F;
 }
 
 .task-tbl td.col-act {

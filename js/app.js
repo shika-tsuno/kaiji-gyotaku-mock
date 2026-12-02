@@ -1072,17 +1072,17 @@ function initCasesView() {
     },
     {
       no: 13, name: '@target_acc', sv: 'X', id: '@target_acc', st: '開示検討中', date: '2026-11-26',
-      post: 'やっつけたい垢・過去投稿を調査中（他3件）…', snd: '', pv: '', step: 1, k: 'warn',
-      ps: '開示検討中（過去投稿を調査中）',
+      post: '事実無根のデマ拡散について弁護士へ開示可否を相談中…', snd: '', pv: '', step: 1, k: 'warn',
+      ps: '弁護士へ「開示できますか？」相談中・回答待ち',
       reason: '名誉毀損',
-      milestones: { 1: { date: '11/26', memo: '過去投稿を調査中。開示対象とするか検討中' } }
+      milestones: { 1: { date: '11/26', memo: '弁護士へ投稿URLと魚拓を送付済。開示可否の回答待ち' } }
     },
     {
       no: 14, name: '「詐欺師」断定投稿', sv: 'X', id: '@anti_sub99', st: '開示検討中', date: '2026-11-28',
       post: 'こいつは完全な詐欺師、関わると被害にあう…', snd: '', pv: '', step: 1, k: 'warn',
-      ps: '開示検討中（弁護士相談予定）',
+      ps: '弁護士へ「開示できますか？」相談中・回答待ち',
       reason: '名誉毀損',
-      milestones: { 1: { date: '11/28', memo: '開示できそうな候補投稿。次回弁護士へ相談予定' } }
+      milestones: { 1: { date: '11/28', memo: '名誉毀損で開示できるか弁護士へ確認依頼済。回答待ち' } }
     },
   ];
 
@@ -2095,11 +2095,12 @@ function initBallsAndTasks() {
       el.innerHTML = `<div class="sr-tdone">${uiIcon('checkCircle', 'sm')}いまやることはありません</div>`;
     } else {
       el.innerHTML = `<table class="task-tbl">
-        <thead><tr><th class="col-main">タスク</th><th class="col-kind">種別</th><th class="col-act">操作</th></tr></thead>
+        <thead><tr><th class="col-kind">種別</th><th class="col-main">タスク</th><th class="col-act">操作</th></tr></thead>
         <tbody>${rows.map(({ kind, ball: b, stepIdx: i, step }) => {
           const doneCls = step[2] ? ' is-done' : '';
           const acts = buildTaskActionButtons(kind, b, i);
           return `<tr class="task-row${doneCls}">
+            <td class="col-kind"><span class="task-kind-pill k-${kind}">${TASK_KIND_SHORT[kind] || kind}</span></td>
             <td class="col-main">
               <div class="task-chk-cell sr-stp${step[2] ? ' done' : ''}" data-no="${b.no}" data-i="${i}">
                 <span class="task-ck">✓</span>
@@ -2109,7 +2110,6 @@ function initBallsAndTasks() {
                 </span>
               </div>
             </td>
-            <td class="col-kind">${TASK_KIND_SHORT[kind] || kind}</td>
             <td class="col-act"><div class="task-act-wrap">${acts}</div></td>
           </tr>`;
         }).join('')}</tbody>
@@ -4252,6 +4252,19 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       handleTabClick('cases');
     }
+  };
+
+  window.openTaskRetryList = function () {
+    handleTabClick('tasks');
+    setTimeout(() => {
+      const btn = document.querySelector('#view-tasks .page-subtabs-bar .c33-tab[data-target="task-retry-card"]');
+      if (btn && typeof window.jumpPageSubtab === 'function') {
+        window.jumpPageSubtab(btn, 'view-tasks', 'task-retry-card');
+      } else {
+        const el = document.getElementById('task-retry-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
   };
 
   window.__refreshAnalyticsMediaSchedule = renderAnalyticsMediaSchedule;
