@@ -1089,6 +1089,64 @@
   color: var(--color-text-secondary, #7E7296);
 }
 
+/* 媒体別スケジュール感：わかりやすい3ステップ見取り図（矢印フロー） */
+.an-sched-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 4px;
+  margin: 7px 0 6px;
+}
+
+.an-sched-node {
+  background: #FFFFFF;
+  border: 1px solid var(--color-border-subtle, rgba(155, 143, 178, 0.28));
+  border-top: 2.5px solid var(--sched-prep, #A69AC0);
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  min-width: 0;
+}
+
+.an-sched-node.site {
+  border-top-color: var(--color-accent, #C2432A);
+}
+
+.an-sched-node.pv {
+  border-top-color: var(--sched-pv, #3B3054);
+}
+
+.an-sched-node-lbl {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary, #7E7296);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.an-sched-node-val {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-text-primary, #3B3054);
+  margin-top: 2px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.an-sched-node.site .an-sched-node-val {
+  color: var(--color-accent, #C2432A);
+}
+
+.an-sched-arr {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-text-tertiary, #9B8FB2);
+  line-height: 1;
+}
+
 .an-sched-bar {
   display: flex;
   height: 10px;

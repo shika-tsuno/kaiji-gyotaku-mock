@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/app.css?v=20261202b">
 <link rel="stylesheet" href="css/app-flat.css?v=20261130d">
-<link rel="stylesheet" href="css/home-v2.css?v=20261202a">
+<link rel="stylesheet" href="css/home-v2.css?v=20261202c">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -75,6 +75,7 @@
       <div class="c33-tabs-bar page-subtabs-bar" data-subtabs-view="view-analytics">
         <button type="button" class="c33-tab on" data-target="an-results-card" onclick="jumpPageSubtab(this,'view-analytics','an-results-card')">成果</button>
         <button type="button" class="c33-tab" data-target="an-retry-card" onclick="jumpPageSubtab(this,'view-analytics','an-retry-card')">再挑戦</button>
+        <button type="button" class="c33-tab" data-target="analytics-media-count-card" onclick="jumpPageSubtab(this,'view-analytics','analytics-media-count-card')">開示件数</button>
         <button type="button" class="c33-tab" data-target="analytics-media-schedule-card" onclick="jumpPageSubtab(this,'view-analytics','analytics-media-schedule-card')">スケジュール</button>
         <button type="button" class="c33-tab" data-target="analytics-ai-studio" onclick="jumpPageSubtab(this,'view-analytics','analytics-ai-studio')">AI分析</button>
         <button type="button" class="c33-tab" data-target="analytics-gloom-card" onclick="jumpPageSubtab(this,'view-analytics','analytics-gloom-card')">落ち込む分析</button>
@@ -118,18 +119,28 @@
           <span class="an-retry-all-link">すべて見る ›</span>
         </div>
 
-        <!-- 媒体別の依頼〜開示までにかかる平均スケジュール感 -->
+        <!-- 媒体別開示件数（ホームと共通の横内訳バー） -->
+        <div class="sr-card" id="analytics-media-count-card">
+          <div class="sr-hd">
+            <b>媒体別開示件数</b>
+            <span class="sr-hd-sub">依頼・成功・失敗・回収</span>
+          </div>
+          <div class="hv2-gbar-legend" aria-label="グラフ凡例">
+            <span class="hv2-gbar-leg"><i class="ok"></i>開示成功</span>
+            <span class="hv2-gbar-leg"><i class="ing"></i>進行中</span>
+            <span class="hv2-gbar-leg"><i class="fail"></i>開示失敗</span>
+            <span class="hv2-gbar-leg"><i class="rec"></i>回収件数</span>
+          </div>
+          <div id="analytics-media-grouped-chart" class="hv2-mstack-list"></div>
+        </div>
+
+        <!-- 媒体別の依頼〜開示までにかかる平均スケジュール感（3ステップ見取り図） -->
         <div class="sr-card" id="analytics-media-schedule-card">
           <div class="sr-hd">
             <b>媒体別の平均スケジュール感</b>
             <span class="sr-hd-sub">依頼〜開示まで</span>
           </div>
-          <p class="hv2-studio-sub" style="margin-bottom:10px;">媒体ごとの依頼から発信者特定までの目安です。タップすると工程ごとの詳しい日数とコツが見られます。</p>
-          <div class="an-sched-legend">
-            <span><i class="prep"></i>準備・申立て</span>
-            <span><i class="site"></i>サイト側IP開示</span>
-            <span><i class="pv"></i>プロバイダ開示</span>
-          </div>
+          <p class="hv2-studio-sub" style="margin-bottom:10px;">工程ごとの平均日数の流れです。媒体をタップすると詳しい内容とコツをポップアップで見られます。</p>
           <div id="analytics-media-schedule-list" class="an-sched-list"></div>
         </div>
 
@@ -522,25 +533,6 @@
               <circle cx="326" cy="56" r="3.5" fill="#C2432A"/>
             </svg>
           </div>
-        </div>
-
-        <!-- 9. 開示検討待ちアカウント（弁護士へ開示可否を確認・回答待ち） -->
-        <div class="hv2-sec">
-          <div class="hv2-hd">
-            <b>開示検討待ちアカウント</b>
-            <button type="button" class="hv2-add-pill" onclick="openCasesByStatus('開示検討中')">一覧へ ›</button>
-          </div>
-          <table class="hv2-table">
-            <thead>
-              <tr><th>アカウント</th><th>媒体</th><th>相談内容</th><th>状態</th></tr>
-            </thead>
-            <tbody>
-              <tr onclick="openCasesByStatus('開示検討中')"><td>@target_acc</td><td>X</td><td>開示可否を確認中</td><td>弁護士回答待ち</td></tr>
-              <tr onclick="openCasesByStatus('開示検討中')"><td>@anti_sub99</td><td>X</td><td>「詐欺師」投稿確認</td><td>弁護士回答待ち</td></tr>
-              <tr onclick="openCasesByStatus('開示検討中')"><td>スレ&gt;&gt;502</td><td>5ch</td><td>名誉毀損の成否確認</td><td>弁護士回答待ち</td></tr>
-              <tr onclick="openCasesByStatus('開示検討中')"><td>匿名レス88</td><td>掲示板</td><td>追加投稿の相談済</td><td>回答確認済</td></tr>
-            </tbody>
-          </table>
         </div>
 
       </div>
@@ -2643,7 +2635,7 @@
 
 <script src="js/akashi-engine.js?v=20261201p"></script>
 <script src="js/google-sync.js?v=20261201"></script>
-<script src="js/app.js?v=20261202a"></script>
+<script src="js/app.js?v=20261202c"></script>
 
 </body>
 </html>

@@ -4104,48 +4104,50 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 })();
 
-// --- ホーム画面：媒体別開示件数（依頼・開示成功・回収の群の棒グラフ） ---
+// --- ホーム＆分析画面共通：媒体別開示件数（横1本内訳バー＋数値） ---
 (function initHomeMediaGroupedChart() {
   function renderHomeMediaGroupedChart() {
-    const host = document.getElementById("home-media-grouped-chart");
+    const hosts = [
+      document.getElementById("home-media-grouped-chart"),
+      document.getElementById("analytics-media-grouped-chart"),
+    ].filter(Boolean);
     const engine = window.AkashiEngine;
-    if (!host || !engine || typeof engine.computeMediaGroupedStats !== "function") return;
+    if (!hosts.length || !engine || typeof engine.computeMediaGroupedStats !== "function") return;
     const cases = window.__casesApi && typeof window.__casesApi.getCases === "function"
       ? window.__casesApi.getCases()
       : (engine.DEFAULT_SAMPLE_CASES || []);
     const { groups } = engine.computeMediaGroupedStats(cases);
-    if (!groups.length) {
-      host.innerHTML = '<div style="font-size:12px; color:#9B8FB2; padding:12px 0; text-align:center;">データがありません</div>';
-      return;
-    }
-    host.innerHTML = groups.map((g) => {
-      const base = g.requested || 1;
-      const inProg = Math.max(0, g.requested - g.disclosed - g.failed);
-      const okPct = Math.round((g.disclosed / base) * 100);
-      const failPct = Math.round((g.failed / base) * 100);
-      const recPct = Math.round((g.recovered / base) * 100);
-      const ingPct = Math.max(0, 100 - okPct - failPct);
-      const segs = [
-        { cls: "ok", pct: okPct, cnt: g.disclosed },
-        { cls: "ing", pct: ingPct, cnt: inProg },
-        { cls: "fail", pct: failPct, cnt: g.failed },
-      ].filter((s) => s.cnt > 0 && s.pct > 0);
+    const html = !groups.length
+      ? '<div style="font-size:12px; color:#9B8FB2; padding:12px 0; text-align:center;">データがありません</div>'
+      : groups.map((g) => {
+          const base = g.requested || 1;
+          const inProg = Math.max(0, g.requested - g.disclosed - g.failed);
+          const okPct = Math.round((g.disclosed / base) * 100);
+          const failPct = Math.round((g.failed / base) * 100);
+          const recPct = Math.round((g.recovered / base) * 100);
+          const ingPct = Math.max(0, 100 - okPct - failPct);
+          const segs = [
+            { cls: "ok", pct: okPct, cnt: g.disclosed },
+            { cls: "ing", pct: ingPct, cnt: inProg },
+            { cls: "fail", pct: failPct, cnt: g.failed },
+          ].filter((s) => s.cnt > 0 && s.pct > 0);
 
-      return `<div class="hv2-mstack-item" onclick="handleTabClick('analytics')">
-        <div class="hv2-mstack-top">
-          <span class="hv2-mstack-name">${escapeHtmlSafe(g.media)}</span>
-          <span class="hv2-mstack-total">依頼 <strong>${g.requested}件</strong></span>
-        </div>
-        <div class="hv2-mstack-bar" aria-label="${escapeHtmlSafe(g.media)} 内訳">
-          ${segs.map((s) => `<span class="hv2-mstack-seg ${s.cls}" style="width:${s.pct}%;">${s.pct >= 14 ? s.pct + "%" : ""}</span>`).join("")}
-        </div>
-        <div class="hv2-mstack-stats">
-          <span class="hv2-mstack-stat ok"><i class="hv2-mstack-dot ok"></i>成功 <b>${g.disclosed}件</b>(${okPct}%)</span>
-          <span class="hv2-mstack-stat"><i class="hv2-mstack-dot fail"></i>失敗 <b>${g.failed}件</b>(${failPct}%)</span>
-          <span class="hv2-mstack-stat rec"><i class="hv2-mstack-dot rec"></i>回収 <b>${g.recovered}件</b>(${recPct}%)</span>
-        </div>
-      </div>`;
-    }).join("");
+          return `<div class="hv2-mstack-item" onclick="handleTabClick('analytics')">
+            <div class="hv2-mstack-top">
+              <span class="hv2-mstack-name">${escapeHtmlSafe(g.media)}</span>
+              <span class="hv2-mstack-total">依頼 <strong>${g.requested}件</strong></span>
+            </div>
+            <div class="hv2-mstack-bar" aria-label="${escapeHtmlSafe(g.media)} 内訳">
+              ${segs.map((s) => `<span class="hv2-mstack-seg ${s.cls}" style="width:${s.pct}%;">${s.pct >= 14 ? s.pct + "%" : ""}</span>`).join("")}
+            </div>
+            <div class="hv2-mstack-stats">
+              <span class="hv2-mstack-stat ok"><i class="hv2-mstack-dot ok"></i>成功 <b>${g.disclosed}件</b>(${okPct}%)</span>
+              <span class="hv2-mstack-stat"><i class="hv2-mstack-dot fail"></i>失敗 <b>${g.failed}件</b>(${failPct}%)</span>
+              <span class="hv2-mstack-stat rec"><i class="hv2-mstack-dot rec"></i>回収 <b>${g.recovered}件</b>(${recPct}%)</span>
+            </div>
+          </div>`;
+        }).join("");
+    hosts.forEach((h) => { h.innerHTML = html; });
   }
 
   window.__refreshHomeMediaGroupedChart = renderHomeMediaGroupedChart;
@@ -4159,6 +4161,16 @@ document.addEventListener('DOMContentLoaded', () => {
 // --- 分析ページ：媒体別の依頼〜開示までにかかる平均スケジュール感 ＋ 詳細ポップアップ ---
 (function initAnalyticsMediaSchedule() {
   let latestItems = [];
+  const SHORT_STAGE_LABEL = { prep: "準備・申立て", site: "サイトIP開示", pv: "プロバイダ" };
+
+  function buildFlowHtml(stages) {
+    return `<div class="an-sched-flow">${stages.map((st, idx) => `
+      <div class="an-sched-node ${st.key}">
+        <span class="an-sched-node-lbl">${SHORT_STAGE_LABEL[st.key] || escapeHtmlSafe(st.label)}</span>
+        <span class="an-sched-node-val">${escapeHtmlSafe(st.range.replace(/^約/, ""))}</span>
+      </div>${idx < stages.length - 1 ? '<span class="an-sched-arr" aria-hidden="true">→</span>' : ""}
+    `).join("")}</div>`;
+  }
 
   function renderAnalyticsMediaSchedule() {
     const host = document.getElementById("analytics-media-schedule-list");
@@ -4170,27 +4182,19 @@ document.addEventListener('DOMContentLoaded', () => {
     latestItems = engine.computeMediaScheduleStats(cases);
 
     host.innerHTML = latestItems.map((it) => {
-      const totalDays = it.stages.reduce((s, x) => s + x.days, 0) || 1;
-      const segs = it.stages.map((st) => {
-        const w = Math.max(8, Math.round((st.days / totalDays) * 100));
-        return `<span class="an-sched-seg ${st.key}" style="width:${w}%;"></span>`;
-      }).join("");
       const countText = it.requested > 0
-        ? `あなたの案件：依頼${it.requested}件・開示成功${it.disclosed}件`
+        ? `登録案件：依頼${it.requested}件・開示成功${it.disclosed}件`
         : "一般的な実務目安";
       return `<div class="an-sched-row" onclick="openMediaScheduleModal('${escapeHtmlSafe(it.key)}')" role="button" tabindex="0">
         <div class="an-sched-row-top">
           <span class="an-sched-media">${escapeHtmlSafe(it.media)}</span>
           <span class="an-sched-dur-wrap">
-            <span class="an-sched-dur">${escapeHtmlSafe(it.totalLabel)}</span>
+            <span class="an-sched-dur">計 ${escapeHtmlSafe(it.totalLabel)}</span>
             <span class="an-sched-more">詳細 ›</span>
           </span>
         </div>
-        <div class="an-sched-bar">${segs}</div>
+        ${buildFlowHtml(it.stages)}
         <div class="an-sched-foot">
-          <span>${escapeHtmlSafe(it.summary)}</span>
-        </div>
-        <div class="an-sched-foot" style="margin-top:3px; font-weight:700;">
           <span>${escapeHtmlSafe(countText)}</span>
         </div>
       </div>`;
@@ -4206,8 +4210,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById("media-schedule-modal");
     if (titleEl) titleEl.textContent = `${item.media} の平均スケジュール`;
     if (bodyEl) {
-      const totalDays = item.stages.reduce((s, x) => s + x.days, 0) || 1;
-      const segs = item.stages.map((st) => `<span class="an-sched-seg ${st.key}" style="width:${Math.max(8, Math.round((st.days / totalDays) * 100))}%;"></span>`).join("");
       const statsLine = item.requested > 0
         ? `依頼 ${item.requested}件<br>開示成功 ${item.disclosed}件 / 失敗 ${item.failed}件`
         : "登録案件 0件<br>（実務目安）";
@@ -4219,7 +4221,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <div class="an-sched-m-stats">${statsLine}</div>
         </div>
-        <div class="an-sched-bar" style="height:12px; margin:0;">${segs}</div>
+        ${buildFlowHtml(item.stages)}
         <div class="an-sched-steps">
           ${item.stages.map((st, idx) => `
             <div class="an-sched-step">
